@@ -42,10 +42,11 @@ input,textarea{font-size:16px;border:1px solid var(--line);border-radius:10px;ba
 .top{display:flex;align-items:center;gap:10px;padding:10px max(4vw,16px);padding-top:max(10px,env(safe-area-inset-top));border-bottom:2px solid var(--ink)}
 .brand{font:800 22px/1 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;border:0;background:none;padding:0;display:flex;align-items:center;gap:10px;min-height:44px}
 .brand img{width:34px;height:34px;border-radius:9px;box-shadow:0 4px 10px -4px rgba(120,10,60,.6)}
+.gear.spin svg{animation:sp 1s linear infinite}
 .gear{width:44px;padding:0;border:0;background:none;color:var(--mut);display:grid;place-items:center}.gear svg{width:24px;height:24px}
 .st{margin-left:auto;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
-<header class="top"><button id="brand" class="brand" type="button"><img src="icon.svg" alt="" width="34" height="34">議事録AI</button><span id="st" class="st">読み込み中…</span><button id="b-set" class="gear" type="button" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
+<header class="top"><button id="brand" class="brand" type="button"><img src="icon.svg" alt="" width="34" height="34">議事録AI</button><span id="st" class="st">読み込み中…</span><button id="b-ref" class="gear" type="button" aria-label="更新" title="最新の状態に更新"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg></button><button id="b-set" class="gear" type="button" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>
 
 <style>
 .wrap{max-width:1240px;margin:0 auto;padding:18px max(4vw,16px) 48px}
@@ -347,7 +348,7 @@ mark{background:var(--hl);color:inherit;border-radius:3px}
 <div class="row"><button type="button" id="s-exp">バックアップを書き出す</button><button type="button" id="s-imp">バックアップを読み込む</button><input type="file" id="s-impf" accept=".json,application/json" hidden></div>
 <div class="row"><button type="button" class="dang" id="s-wipe">すべてのデータを削除</button></div>
 </div>
-<p style="font-size:12px;color:var(--mut);text-align:center;margin-top:18px">議事録AI v2.4</p>
+<p style="font-size:12px;color:var(--mut);text-align:center;margin-top:18px">議事録AI v2.5</p>
 </div></section>
 
 <style>
@@ -1018,6 +1019,12 @@ $('n-on').onchange=()=>{const on=$('n-on').checked;if(!on){SET.non=false;saveSet
   if(!pend.length)return go(true);
   dialog(`<h3>今あるToDoも送りますか？</h3><p>まだNotionに送っていない未完了のToDoが${pend.length}件あります。</p><div class="row"><button type="button" id="ns-n">これからの分だけ</button><button type="button" class="pri" id="ns-y">${pend.length}件も送る</button></div>`,()=>{$('ns-n').onclick=()=>{closeDlg();go(false)};$('ns-y').onclick=()=>{closeDlg();go(true)}})};
 window.addEventListener('online',()=>syncNotion());
+
+/* ---------- 更新ボタン ---------- */
+function refreshApp(){if(R.running)return toast('録音中は更新できません。終了してから押してください');$('b-ref').classList.add('spin');flushAll();
+  try{navigator.serviceWorker&&navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})}catch(e){}
+  setTimeout(()=>location.reload(),600)}
+$('b-ref').onclick=refreshApp;
 
 /* ---------- 下に引っぱって更新 ---------- */
 (()=>{const ind=document.createElement('div');ind.className='ptr';ind.innerHTML='<span class="ptr-i">↓</span><span class="ptr-t">引っぱって更新</span>';document.body.prepend(ind);
