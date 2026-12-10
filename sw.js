@@ -1,5 +1,5 @@
 // 議事録AI: オフラインでも開けるようにアプリ本体をキャッシュする
-const CACHE = 'gijiroku-ai-v8';
+const CACHE = 'gijiroku-ai-v9';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -10,9 +10,9 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  // 新しい版を優先し、電波がないときはキャッシュから開く
+  // 新しい版を優先し（ブラウザの一時保存も確認し直す）、電波がないときはキャッシュから開く
   e.respondWith(
-    fetch(req).then(res => {
+    fetch(req, { cache: 'no-cache' }).then(res => {
       const copy = res.clone();
       caches.open(CACHE).then(c => c.put(req, copy));
       return res;
