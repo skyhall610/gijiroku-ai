@@ -177,11 +177,13 @@ body[data-view=home] #v-home .wrap{padding-bottom:calc(96px + env(safe-area-inse
 .big i{width:28px;height:28px;border-radius:50%;background:#fff;transition:border-radius .2s}
 .big.on i{border-radius:5px;width:24px;height:24px}
 #r-star.flash{background:var(--hl)}
+.sysw{display:flex;gap:10px;align-items:flex-start;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;cursor:pointer}.sysw input{width:22px;height:22px;min-height:0;margin-top:2px;accent-color:var(--rec);flex:none}.sysw b{display:block;font-size:15px}.sysw small{display:block;font-size:12px;color:var(--mut);line-height:1.5;margin-top:2px}
 </style>
 <section id="v-rec" class="view"><div class="wrap">
 <div class="recbar"><button id="r-back" class="ghost" type="button">← 戻る</button><input id="r-title" class="rtitle" placeholder="会議名" aria-label="会議名"></div>
 <div class="clock" id="r-clock"><span class="dot"></span><span id="r-time">0:00</span><span id="r-state">待機中</span></div>
 <div id="r-note" class="note" hidden></div>
+<label id="r-sysw" class="sysw" hidden><input type="checkbox" id="r-sys"><span><b>オンライン会議の相手の声も録る</b><small>Zoom・Teams・Meetなど。● を押すと共有する画面を聞かれるので、会議の画面（またはタブ）を選び、「音声も共有」をオンにしてください。</small></span></label>
 <div id="r-list" class="rlist"></div>
 <div class="dock">
 <div class="spk" id="r-spk"></div>
@@ -345,7 +347,7 @@ mark{background:var(--hl);color:inherit;border-radius:3px}
 <div class="row"><button type="button" id="s-exp">バックアップを書き出す</button><button type="button" id="s-imp">バックアップを読み込む</button><input type="file" id="s-impf" accept=".json,application/json" hidden></div>
 <div class="row"><button type="button" class="dang" id="s-wipe">すべてのデータを削除</button></div>
 </div>
-<p style="font-size:12px;color:var(--mut);text-align:center;margin-top:18px">議事録AI v2.3</p>
+<p style="font-size:12px;color:var(--mut);text-align:center;margin-top:18px">議事録AI v2.4</p>
 </div></section>
 
 <style>
@@ -575,14 +577,15 @@ const R={srGap:false,id:null,running:false,base:0,t0:0,cur:'a',pStart:null,force
 const elapsed=()=>R.base+(R.running?(Date.now()-R.t0)/1000:0);
 function openRec(id,fresh){
   R.id=id;cur=id;const m=M[id];R.base=m.dur||0;R.running=false;R.forceNew=true;R.pStart=null;R.cur=m.speakers[0]?.id||'a';
-  $('r-title').value=m.title;go('rec');renderSpk();renderRec();recUI();
+  $('r-title').value=m.title;go('rec');renderSpk();renderRec();recUI();R.sysUsed=false;
+  const canSys=!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia)&&!matchMedia('(pointer:coarse)').matches;$('r-sysw').hidden=!canSys;$('r-sys').checked=canSys&&!!SET.sys;
   if(!dict){note('このブラウザでは自動の文字起こしが使えません。入力欄でキーボードのマイク（音声入力）を使って記録できます。'+(SET.audio?'音声は録音されます。':'')+'')}
   else note(fresh?'● ボタンを押すと録音と文字起こしが始まります。話者を切り替えると、そこから新しい段落になります。':'');
 }
 function note(t){$('r-note').textContent=t;$('r-note').hidden=!t}
 function noteBtn(t,label){const n=$('r-note');n.textContent=t+' ';const b=document.createElement('button');b.type='button';b.textContent=label;b.className='pri';b.style.cssText='min-height:36px;margin-top:6px;display:block';b.onclick=()=>{if(!dict)return;dict.start().then(()=>note('')).catch(()=>toast('再開できませんでした。録音は続いています'))};n.append(b);n.hidden=false}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.body.dataset.view==='rec'&&R.running&&dict&&!dict.active())noteBtn('文字起こしが止まっていました。録音は続いています。','文字起こしを再開')});
-function recUI(){
+function recUI(){const sx=$('r-sys');if(sx)sx.disabled=R.running;
   $('r-clock').classList.toggle('on',R.running);$('r-main').classList.toggle('on',R.running);
   $('r-main').setAttribute('aria-label',R.running?'一時停止':'録音開始');
   $('r-state').textContent=R.running?(dict?'録音・文字起こし中':'記録中（手入力）'):(elapsed()>0?'一時停止中':'待機中');
@@ -607,13 +610,15 @@ function addText(text,t){
   R.forceNew=false;m.dur=Math.max(m.dur,Math.floor(elapsed()));if(m.segs.length===1&&!dict)note('');renderRec();touch(m.id,1500);
 }
 function startRec(){
-  const withAudio=SET.audio;if(dict){dict.start().catch(e=>{const c=e&&e.code;if(c==='not_granted'){dict=null;note('マイクの使用が許可されませんでした。下の入力欄から手入力・キーボード音声入力で記録できます。')}else if(c==='dismissed')note('許可の確認が閉じられました。もう一度 ● を押してください。');else if(c!=='stopped')note('文字起こしを開始できませんでした（'+(c||'エラー')+'）。少し待ってもう一度お試しください。');stopTimer();})}
+  R.sysP=null;if(!$('r-sysw').hidden&&$('r-sys').checked){try{R.sysP=navigator.mediaDevices.getDisplayMedia({video:true,audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},systemAudio:'include',selfBrowserSurface:'exclude',surfaceSwitching:'include'});R.sysP.catch(()=>{})}catch(e){R.sysP=null}}
+  const withAudio=SET.audio||!!R.sysP;if(dict){dict.start().catch(e=>{const c=e&&e.code;if(c==='not_granted'){dict=null;note('マイクの使用が許可されませんでした。下の入力欄から手入力・キーボード音声入力で記録できます。')}else if(c==='dismissed')note('許可の確認が閉じられました。もう一度 ● を押してください。');else if(c!=='stopped')note('文字起こしを開始できませんでした（'+(c||'エラー')+'）。少し待ってもう一度お試しください。');stopTimer();})}
   R.running=true;R.t0=Date.now();clearInterval(R.timer);R.timer=setInterval(recUI,500);recUI();
   if(!dict)$('r-in').focus();else if(M[R.id].segs.length===0)note('');
   if(withAudio)startAudio();
 }
 function stopTimer(){if(!R.running)return;R.base=elapsed();R.running=false;clearInterval(R.timer);const m=M[R.id];if(m){m.dur=Math.max(m.dur,Math.floor(R.base));touch(m.id)}recUI()}
 async function pauseRec(){stopTimer();const p=stopAudio();if(dict&&dict.active&&dict.active()){try{await dict.stop()}catch(e){}}await p}
+$('r-sys').onchange=()=>{SET.sys=$('r-sys').checked;saveSet()};
 $('r-main').onclick=()=>{if(R.running)pauseRec();else startRec()};
 $('r-star').onclick=()=>{const m=M[R.id],l=m.segs[m.segs.length-1];if(!l)return toast('まだ発言がありません');l.star=!l.star;renderRec();touch(m.id);const b=$('r-star');b.classList.add('flash');setTimeout(()=>b.classList.remove('flash'),400);toast(l.star?'直前の発言に★を付けました':'★を外しました')};
 $('r-form').onsubmit=e=>{e.preventDefault();const v=$('r-in').value;if(!v.trim())return;R.forceNew=true;addText(v,elapsed());$('r-in').value=''};
@@ -622,21 +627,31 @@ async function leaveRec(){const id=R.id;await pauseRec();liveText='';flushAll();
   if(m&&!m.segs.length&&!m.memo&&!m.summary&&!(m.audio&&m.audio.length)){delete M[id];if(mode==='db')col.doc(id).delete().catch(()=>{});else if(mode==='local')saveLocal();R.id=null;go('home');return null}
   R.id=null;return id}
 $('r-back').onclick=async()=>{const id=await leaveRec();if(id)openDoc(id)};
-$('r-done').onclick=async()=>{const gap=R.srGap;R.srGap=false;const id=await leaveRec();if(!id)return;openDoc(id);const m=M[id];const chars=m.segs.map(x=>x.x).join('').length;
-  if(m.audio&&m.audio.length&&SET.gkey&&(gap||chars<(m.dur||0)*1.2)){transcribeAudio(id,{auto:true});return}
+$('r-done').onclick=async()=>{const gap=R.srGap||R.sysUsed;R.srGap=false;R.sysUsed=false;const id=await leaveRec();if(!id)return;openDoc(id);const m=M[id];const chars=m.segs.map(x=>x.x).join('').length;
+  if(m.audio&&m.audio.length&&(SET.gkey||gap)&&(gap||chars<(m.dur||0)*1.2)){transcribeAudio(id,{auto:true});return}
   if(AI&&chars>=15&&!m.summary)summarize()};
 
 
 /* ---------- 音声の保存と再生 ---------- */
 const AR={rec:null,chunks:[],stream:null,at:0,id:null};
 async function startAudio(){if(AR.rec||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder)return;
-  try{AR.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});if(!R.running){AR.stream.getTracks().forEach(t=>t.stop());return}
+  const sysP=R.sysP;R.sysP=null;AR.extra=[];AR.ctx=null;
+  try{AR.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+    let rec=AR.stream;
+    if(sysP){let sys=null;try{sys=await sysP}catch(e){note('画面の共有が選ばれなかったため、自分の声だけを録音しています。')}
+      if(sys){AR.extra.push(sys);const at=sys.getAudioTracks();
+        if(!at.length){note('共有した画面に音声が入っていません。共有するときに「音声も共有」（システム オーディオ）をオンにしてください。今は自分の声だけを録音しています。')}
+        else{const AC=window.AudioContext||window.webkitAudioContext;const ctx=new AC();AR.ctx=ctx;const dst=ctx.createMediaStreamDestination();
+          ctx.createMediaStreamSource(AR.stream).connect(dst);ctx.createMediaStreamSource(new MediaStream(at)).connect(dst);rec=dst.stream;R.sysUsed=true;
+          at[0].addEventListener('ended',()=>{if(R.running)note('画面の共有が止まりました。相手の声の録音は止まり、自分の声だけ続けています。')});
+          note('会議の相手の声も録音しています。相手の声はその場では文字になりません。「終了」を押すと、録音した音声から全員の発言を文字起こしします。')}}}
+    if(!R.running){AR.stream.getTracks().forEach(t=>t.stop());AR.extra.forEach(x=>x.getTracks().forEach(t=>t.stop()));if(AR.ctx)AR.ctx.close();return}
     const mt=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
-    AR.rec=new MediaRecorder(AR.stream,mt?{mimeType:mt}:undefined);AR.chunks=[];AR.at=Math.floor(elapsed());AR.id=R.id;AR.type=AR.rec.mimeType||mt||'audio/mp4';
+    AR.rec=new MediaRecorder(rec,mt?{mimeType:mt}:undefined);AR.chunks=[];AR.at=Math.floor(elapsed());AR.id=R.id;AR.type=AR.rec.mimeType||mt||'audio/mp4';
     AR.rec.ondataavailable=e=>{if(e.data&&e.data.size)AR.chunks.push(e.data)};AR.rec.start(1000)}
-  catch(e){AR.rec=null;if(AR.stream)AR.stream.getTracks().forEach(t=>t.stop());note('音声の保存を開始できませんでした。文字起こしだけ続けます。')}}
+  catch(e){AR.rec=null;if(AR.stream)AR.stream.getTracks().forEach(t=>t.stop());AR.extra.forEach(x=>x.getTracks().forEach(t=>t.stop()));note('音声の保存を開始できませんでした。文字起こしだけ続けます。')}}
 async function stopAudio(){const r=AR.rec;if(!r)return;AR.rec=null;
-  await new Promise(res=>{r.onstop=res;try{r.stop()}catch(e){res()}setTimeout(res,3000)});try{AR.stream.getTracks().forEach(t=>t.stop())}catch(e){}
+  await new Promise(res=>{r.onstop=res;try{r.stop()}catch(e){res()}setTimeout(res,3000)});try{AR.stream.getTracks().forEach(t=>t.stop());(AR.extra||[]).forEach(x=>x.getTracks().forEach(t=>t.stop()));AR.extra=[];if(AR.ctx){AR.ctx.close();AR.ctx=null}}catch(e){}
   const blob=new Blob(AR.chunks,{type:AR.type});AR.chunks=[];const m=M[AR.id];if(!m||blob.size<2000)return;
   const key=AR.id+':'+uid();try{await tx('audio','readwrite',s=>s.put(blob,key));(m.audio=m.audio||[]).push({k:key,at:AR.at,type:AR.type});touch(m.id,0)}catch(e){toast('音声を保存できませんでした（容量不足の可能性）')}}
 let playURL=null,playKey=null;
