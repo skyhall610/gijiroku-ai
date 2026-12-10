@@ -325,12 +325,27 @@ mark{background:var(--hl);color:inherit;border-radius:3px}
 <label class="fl">自分の名前<input id="s-me" placeholder="例：田中" autocomplete="off"></label>
 <p>担当がこの名前か「自分」のToDoを「自分の」に表示します。</p>
 </div>
+<div class="sg" id="s-notion" hidden><h3>Notion連携（営業タスク）</h3>
+<p>ToDoを、Notionの「営業タスク」に自動で追加します。完了のチェックや期限の変更もNotionに反映されます。最初に一度だけ準備が必要です（PCで10分ほど）。</p>
+<details class="how"><summary>準備の手順を見る</summary><dl>
+<dt>1. Notionの連携用キーを作る</dt><dd>PCで notion.so/profile/integrations を開き「新しいインテグレーション」→ 名前を「議事録AI」にして作成。「内部インテグレーションシークレット」をコピーします。次に「営業タスク」を開き、右上の「…」→「接続」→「議事録AI」を追加します。</dd>
+<dt>2. Googleで中継を作る（無料）</dt><dd>script.google.com で「新しいプロジェクト」を作り、中身を消して、下の「中継スクリプトをコピー」の内容を貼り付けて保存します。</dd>
+<dt>3. キーと合言葉を登録する</dt><dd>スクリプト画面左の歯車「プロジェクトの設定」→ 一番下の「スクリプト プロパティを追加」で、NOTION_TOKEN に1のシークレット、SECRET に下の合言葉を入れて保存します。</dd>
+<dt>4. 公開してURLをもらう</dt><dd>右上の「デプロイ」→「新しいデプロイ」→ 種類の歯車で「ウェブアプリ」→ 実行ユーザー「自分」、アクセスできるユーザー「全員」→「デプロイ」。許可を求められたら自分のアカウントで許可し、表示された「ウェブアプリのURL」をコピーして、下の「連携用URL」に貼り付けます。</dd>
+</dl><div class="row" style="margin-bottom:10px"><button type="button" id="n-copy">中継スクリプトをコピー</button></div></details>
+<label class="fl">連携用URL<input id="n-url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+<label class="fl">合言葉<input id="n-sec" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+<div class="row"><button type="button" id="n-gen">合言葉を作る</button><button type="button" id="n-cpsec">合言葉をコピー</button></div>
+<label class="fl">送るToDo<select id="n-scope"><option value="mine">自分のToDoだけ</option><option value="all">すべて（相手の約束も）</option></select></label>
+<label class="sw"><span>自動でNotionに送る</span><input type="checkbox" id="n-on"></label>
+<div class="row"><button type="button" class="pri" id="n-test">接続テスト</button><button type="button" id="n-now">今すぐ送る</button><span id="n-res"></span></div>
+</div>
 <div class="sg"><h3>データ</h3>
 <p id="s-usage">記録はこの端末の中だけに保存されます。機種変更や念のための保存には、バックアップを書き出してください（音声は含まれません）。</p>
 <div class="row"><button type="button" id="s-exp">バックアップを書き出す</button><button type="button" id="s-imp">バックアップを読み込む</button><input type="file" id="s-impf" accept=".json,application/json" hidden></div>
 <div class="row"><button type="button" class="dang" id="s-wipe">すべてのデータを削除</button></div>
 </div>
-<p style="font-size:12px;color:var(--mut);text-align:center;margin-top:18px">議事録AI v2.2</p>
+<p style="font-size:12px;color:var(--mut);text-align:center;margin-top:18px">議事録AI v2.3</p>
 </div></section>
 
 <style>
@@ -343,6 +358,7 @@ mark{background:var(--hl);color:inherit;border-radius:3px}
 .dlg .list button{text-align:left;white-space:normal;padding:10px 14px}
 .dlg .list small{display:block;color:var(--mut);font-size:13px}
 .dlg label{display:block;font-size:13px;font-weight:700;color:var(--mut);margin-top:10px}
+.ptr{position:fixed;left:50%;top:calc(-48px + env(safe-area-inset-top));transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:8px;background:var(--paper);color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:8px 16px;font-size:13px;font-weight:700;box-shadow:0 6px 18px -8px rgba(80,20,20,.4);transition:transform .2s}.ptr.go,.ptr.busy{color:var(--rec)}.ptr.go .ptr-i{transform:rotate(180deg)}.ptr-i{display:inline-block;transition:transform .2s}.ptr.busy .ptr-i{animation:sp 1s linear infinite}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:14px;z-index:30;pointer-events:none}
 </style>
 <div id="ovl" class="ovl" hidden><div class="dlg" role="dialog" aria-modal="true" id="dlg"></div></div>
@@ -482,7 +498,7 @@ async function boot(){
   try{const all=await tx('recs','readonly',st=>st.getAll());for(const o of all||[])M[o.id]=o;mode='db';setSt('この端末に保存')}
   catch(e){mode='db';setSt('保存領域を開けませんでした');toast('この端末に保存できません。プライベートブラウズを解除してください')}
   if(!recs().length){const x=sample(),c=sampleCall();M[x.id]=x;M[c.id]=c}
-  loaded=true;renderHome();
+  loaded=true;renderHome();setTimeout(()=>syncNotion(),2500);
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 }
 
@@ -515,15 +531,15 @@ function renderTodo(){const t=todayISO();
   let L=allTodos();if(tdf==='mine')L=L.filter(x=>mine(x.a));
   const G=[['od','期限切れ',x=>!x.a.x&&x.a.dd&&x.a.dd<t],['td','今日',x=>!x.a.x&&x.a.dd===t],['up','これから',x=>!x.a.x&&x.a.dd&&x.a.dd>t],['nd','期限なし',x=>!x.a.x&&!x.a.dd],['dn','完了',x=>x.a.x]];
   const row=x=>{const{m,a,i}=x,ib=m.kind==='inbox',od=!a.x&&a.dd&&a.dd<t;
-    return`<div class="td${a.x?' done':''}" data-r="${esc(m.id)}" data-i="${i}"><input type="checkbox" ${a.x?'checked':''} aria-label="完了"><div><span class="tdt">${esc(a.t)}</span><small>${a.w&&!mine(a)?`<span>担当：${esc(a.w)}</span>`:''}${a.d&&!a.dd?`<span>${esc(a.d)}</span>`:''}${ib?'':`<button type="button" data-open="1">${m.kind==='call'?'通話':'会議'}：${esc(m.title)}</button>`}</small></div><div class="rt"><input type="date" class="tdd${od?' od':''}" value="${esc(a.dd||'')}" aria-label="期限">${ib?'<button type="button" class="ib" data-del="1" aria-label="削除">×</button>':''}</div></div>`};
+    return`<div class="td${a.x?' done':''}" data-r="${esc(m.id)}" data-i="${i}"><input type="checkbox" ${a.x?'checked':''} aria-label="完了"><div><span class="tdt">${esc(a.t)}</span><small>${a.w&&!mine(a)?`<span>担当：${esc(a.w)}</span>`:''}${a.d&&!a.dd?`<span>${esc(a.d)}</span>`:''}${ib?'':`<button type="button" data-open="1">${m.kind==='call'?'通話':'会議'}：${esc(m.title)}</button>`}${NOTION_ON&&a.nurl&&/^https:\/\//.test(a.nurl)?`<a href="${esc(a.nurl)}" target="_blank" rel="noopener" style="font-size:12px;color:var(--teal);font-weight:700">Notion ✓</a>`:(NOTION_ON&&a.nerr&&SET.non?'<span style="color:var(--rec)">Notion未送信</span>':'')}</small></div><div class="rt"><input type="date" class="tdd${od?' od':''}" value="${esc(a.dd||'')}" aria-label="期限">${ib?'<button type="button" class="ib" data-del="1" aria-label="削除">×</button>':''}</div></div>`};
   let h='';for(const[k,label,f]of G){let g=L.filter(f);if(!g.length)continue;g.sort((a,b)=>(a.a.dd||'9').localeCompare(b.a.dd||'9')||(b.m.created||0)-(a.m.created||0));if(k==='dn')g=g.slice(0,30);h+=`<div class="tdg ${k}"><span>${label}</span><span>${g.length}</span></div>`+g.map(row).join('')}
   $('td-list').innerHTML=h||`<p class="none">${tdf==='mine'?'自分のToDoはありません。':'ToDoはまだありません。'}通話メモや会議をAIでまとめると、ここに自動で集まります。</p>`;
 }
 $('tdchips').onclick=e=>{const b=e.target.closest('button');if(!b)return;tdf=b.dataset.t;[...$('tdchips').children].forEach(x=>x.classList.toggle('on',x===b));renderTodo()};
-$('td-form').onsubmit=e=>{e.preventDefault();const v=$('td-in').value.trim();if(!v)return;const ib=inbox();ib.summary.actions.unshift({t:v,w:'自分',d:'',dd:$('td-d').value||'',x:false});$('td-in').value='';$('td-d').value='';touch(ib.id,300);renderHome()};
+$('td-form').onsubmit=e=>{e.preventDefault();const v=$('td-in').value.trim();if(!v)return;const ib=inbox();ib.summary.actions.unshift({t:v,w:'自分',d:'',dd:$('td-d').value||'',x:false});$('td-in').value='';$('td-d').value='';touch(ib.id,300);renderHome();syncNotion()};
 $('td-list').addEventListener('change',e=>{const r=e.target.closest('.td');if(!r)return;const m=M[r.dataset.r];const a=m&&m.summary.actions[+r.dataset.i];if(!a)return;
-  if(e.target.type==='checkbox'){a.x=e.target.checked;r.classList.toggle('done',a.x);touch(m.id);setTimeout(renderHome,350);if(a.x)toast('完了にしました')}
-  else if(e.target.classList.contains('tdd')){a.dd=e.target.value;touch(m.id);renderHome()}});
+  if(e.target.type==='checkbox'){a.x=e.target.checked;r.classList.toggle('done',a.x);touch(m.id);nUpdate(a,{'完了':{checkbox:a.x}});setTimeout(renderHome,350);if(a.x)toast('完了にしました')}
+  else if(e.target.classList.contains('tdd')){a.dd=e.target.value;touch(m.id);nUpdate(a,{'期限':{date:a.dd?{start:a.dd}:null}});renderHome()}});
 $('td-list').addEventListener('click',e=>{const r=e.target.closest('.td');if(!r)return;const m=M[r.dataset.r];if(!m)return;
   if(e.target.closest('[data-open]'))openDoc(m.id);
   else if(e.target.closest('[data-del]')){const i=+r.dataset.i,a=m.summary.actions[i];m.summary.actions.splice(i,1);touch(m.id);renderHome();toastUndo('ToDoを削除しました',()=>{m.summary.actions.splice(i,0,a);touch(m.id);renderHome()})}});
@@ -796,7 +812,7 @@ function renderSum(){const m=M[cur],p=$('p-sum');
   const L=(a,f)=>a&&a.length?`<ul>${a.map(f).join('')}</ul>`:'<p class="none" style="padding:4px 0">なし</p>';
   p.innerHTML=`<h4>概要</h4><p class="ov">${esc(S.overview)}</p><h4>要点</h4>${L(S.points,x=>`<li>${esc(x)}</li>`)}<h4>${m.kind==='call'?'合意したこと':'決定事項'}</h4>${L(S.decisions,x=>`<li>${esc(x)}</li>`)}<h4>ToDo</h4>${S.actions&&S.actions.length?S.actions.map((a,i)=>`<label class="act${a.x?' done':''}"><input type="checkbox" data-i="${i}" ${a.x?'checked':''}><span>${esc(a.t)}</span>${a.w||a.d||a.dd?`<small>${[a.w&&'担当：'+esc(a.w),(a.dd||a.d)&&'期限：'+esc(a.dd?fmtDD(a.dd):a.d)].filter(Boolean).join(' ・ ')}</small>`:''}</label>`).join(''):'<p class="none" style="padding:4px 0">なし</p>'}${S.keywords&&S.keywords.length?`<h4>キーワード</h4><div class="kw">${S.keywords.map(k=>`<button type="button" data-k="${esc(k)}">${esc(k)}</button>`).join('')}</div>`:''}
   <div class="sumbar"><button type="button" class="pri" id="sum-copy">議事録をコピー</button>${AI&&m.segs.length?'<button type="button" id="sum-re">再生成</button>':''}</div>`;
-  p.querySelectorAll('.act input').forEach(c=>c.onchange=()=>{S.actions[+c.dataset.i].x=c.checked;c.closest('.act').classList.toggle('done',c.checked);touch(cur)});
+  p.querySelectorAll('.act input').forEach(c=>c.onchange=()=>{S.actions[+c.dataset.i].x=c.checked;nUpdate(S.actions[+c.dataset.i],{'完了':{checkbox:c.checked}});c.closest('.act').classList.toggle('done',c.checked);touch(cur)});
   p.querySelectorAll('.kw button').forEach(b=>b.onclick=()=>{T.q=b.dataset.k;$('t-q').value=T.q;setTab('tr');renderSegs();$('t-segs').scrollIntoView({block:'start'})});
   $('sum-copy').onclick=()=>copyText(minutesMD(m),'議事録をコピーしました');
   const r=$('sum-re');if(r)r.onclick=summarize;
@@ -817,7 +833,7 @@ ${transcript(m,60000)}`;
     if(!r||typeof r!=='object'||(!r.overview&&!arr(r.points).length&&!arr(r.decisions).length))throw{code:'empty_result'};
     M[id].summary={overview:String(r.overview||''),points:arr(r.points),decisions:arr(r.decisions),actions:(Array.isArray(r.actions)?r.actions:[]).filter(a=>a&&a.task).map(a=>({t:String(a.task),w:String(a.owner||''),d:String(a.due||''),dd:/^\d{4}-\d{2}-\d{2}$/.test(String(a.dueDate||''))?String(a.dueDate):'',x:false})),keywords:arr(r.keywords).slice(0,10),at:Date.now()};
     if(M[id].autoTitle&&r.title){M[id].title=String(r.title).slice(0,60);M[id].autoTitle=false}
-    touch(id,0);const nt=M[id].summary.actions.length;toast(nt?`まとめました。ToDo ${nt}件を追加しました`:'まとめました');
+    touch(id,0);const nt=M[id].summary.actions.length;toast(nt?`まとめました。ToDo ${nt}件を追加しました`:'まとめました');if(nt)setTimeout(()=>syncNotion(),1200);
   }catch(e){const c=e&&e.code;if(c==='bad_key'){toast(e.message)}else if(c==='rate_limited'||c==='api'||c==='network'||c==='upstream_error')toast(e.message);else if(c==='empty_result')toast('要約を作れませんでした。文字起こしが短すぎる可能性があります');else if(c!=='cancelled')toast('要約できませんでした。もう一度お試しください')}
   sumBusy=null;if(cur===id&&document.body.dataset.view==='doc')renderDoc();
 }
@@ -915,7 +931,7 @@ if(C){
 }
 
 /* ---------- 設定画面 ---------- */
-function openSet(){$('s-prov').value=SET.prov;provUI();$('s-key').type='password';$('s-show').textContent='表示';$('s-audio').checked=!!SET.audio;$('s-me').value=SET.me||'';$('s-res').textContent='';
+function openSet(){openNotionSet();$('s-prov').value=SET.prov;provUI();$('s-key').type='password';$('s-show').textContent='表示';$('s-audio').checked=!!SET.audio;$('s-me').value=SET.me||'';$('s-res').textContent='';
   $('s-sr').textContent=dict?'このブラウザでは話しながら自動で文字起こしできます。':'このブラウザでは自動の文字起こしが使えません。録音中はキーボードのマイクで入力できます（Safariで開くと使える場合があります）。';
   go('set');if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{$('s-usage').textContent=`記録はこの端末の中だけに保存されます（使用量 約${Math.max(1,Math.round((e.usage||0)/1048576))}MB）。機種変更や念のための保存には、バックアップを書き出してください（音声は含まれません）。`}).catch(()=>{})}
 
@@ -946,6 +962,59 @@ $('s-impf').onchange=async()=>{const f=$('s-impf').files[0];$('s-impf').value=''
 $('s-wipe').onclick=()=>dialog(`<h3>すべて削除しますか？</h3><p>この端末のすべての記録・ToDo・音声を削除します。元に戻せません。必要ならバックアップを書き出してから削除してください。</p><div class="row"><button type="button" data-close>キャンセル</button><button type="button" class="dang" id="wx">すべて削除</button></div>`,()=>{$('wx').onclick=async()=>{closeDlg();try{await tx('recs','readwrite',s=>s.clear());await tx('audio','readwrite',s=>s.clear())}catch(e){}M={};const x=sample(),c=sampleCall();M[x.id]=x;M[c.id]=c;go('home');toast('削除しました')}});
 document.addEventListener('click',e=>{if(e.target.closest('[data-goset]'))openSet()});
 $('cl-paste').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(!t)return toast('クリップボードが空です');const x=$('cl-tx');x.value=x.value?x.value+'\n'+t:t;draft();toast('貼り付けました')}catch(e){toast('貼り付けできませんでした。入力欄を長押しして「ペースト」してください')}};
+
+/* ---------- Notion連携（Google Apps Script 経由） ---------- */
+const NOTION_ON=false; // Notion連携は保留中。使うときは true にして設定の欄を表示する
+const NOTION_GS="// 議事録AI → Notion「営業タスク」中継スクリプト\n// スクリプトプロパティに NOTION_TOKEN（Notionのインテグレーションのトークン）と SECRET（アプリの合言葉）を設定してください。\nconst DB = '489829fb144c44838e1f7dc6b54d3715';\n\nfunction doPost(e) {\n  const p = PropertiesService.getScriptProperties();\n  let req;\n  try { req = JSON.parse(e.postData.contents); } catch (err) { return out({ ok: false, error: 'データを読めませんでした' }); }\n  if (!req.secret || req.secret !== p.getProperty('SECRET')) return out({ ok: false, error: '合言葉が違います' });\n  const H = { Authorization: 'Bearer ' + p.getProperty('NOTION_TOKEN'), 'Notion-Version': '2022-06-28' };\n  const call = (method, url, body) => {\n    const r = UrlFetchApp.fetch('https://api.notion.com/v1/' + url, { method: method, headers: H, contentType: 'application/json', payload: body ? JSON.stringify(body) : undefined, muteHttpExceptions: true });\n    const j = JSON.parse(r.getContentText() || '{}');\n    return { code: r.getResponseCode(), j: j };\n  };\n  try {\n    if (req.op === 'ping') {\n      const r = call('get', 'databases/' + DB);\n      return out(r.code === 200 ? { ok: true, title: ((r.j.title || [])[0] || {}).plain_text || '' } : { ok: false, code: r.code, error: r.j.message || '' });\n    }\n    if (req.op === 'create') {\n      const r = call('post', 'pages', { parent: { database_id: DB }, properties: req.properties });\n      return out(r.code === 200 ? { ok: true, id: r.j.id, url: r.j.url } : { ok: false, code: r.code, error: r.j.message || '' });\n    }\n    if (req.op === 'update') {\n      const r = call('patch', 'pages/' + req.id, { properties: req.properties });\n      return out(r.code === 200 ? { ok: true } : { ok: false, code: r.code, error: r.j.message || '' });\n    }\n    return out({ ok: false, error: '不明な操作です' });\n  } catch (err) {\n    return out({ ok: false, error: String(err) });\n  }\n}\n\nfunction out(o) {\n  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);\n}\n";
+async function nCall(body){if(!SET.nurl)throw new Error('連携用URLが未設定です');let r;
+  try{r=await fetch(SET.nurl,{method:'POST',headers:{'content-type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({},body,{secret:SET.nsec||''})),redirect:'follow'})}catch(e){throw new Error(navigator.onLine?'中継に接続できませんでした（URLとデプロイ設定を確認）':'オフラインです')}
+  let j;try{j=await r.json()}catch(e){throw new Error('中継の応答を読めませんでした（「アクセスできるユーザー：全員」で公開されているか確認）')}
+  if(!j.ok)throw new Error(j.code===401?'Notionのキーが正しくありません':j.code===404?'「営業タスク」に連携（接続）が追加されていません':(j.error||'エラーが起きました'));return j}
+const company=c=>{const m=String(c||'').match(/[（(]([^）)]+)[）)]/);return m?m[1]:''};
+const personOf=c=>String(c||'').replace(/[（(][^）)]*[）)]/g,'').trim();
+function nProps(m,a){const rt=t=>({rich_text:t?[{text:{content:String(t).slice(0,1900)}}]:[]});const P={'タスク名':{title:[{text:{content:a.t.slice(0,200)}}]},'完了':{checkbox:!!a.x},'入力元':{select:{name:'Claude'}}};
+  if(a.dd){P['期限']={date:{start:a.dd}};P['区分']={select:{name:'期限あり'}}}
+  const who=m.kind==='call'?personOf(m.contact):(!mine(a)?a.w:'');if(who)P['相手']=rt(who);const co=m.kind==='call'?company(m.contact):'';if(co)P['取引先']=rt(co);
+  if(m.kind!=='inbox'){P['内容']=rt([a.d&&!a.dd?'期限：'+a.d:'',m.summary&&m.summary.overview||''].filter(Boolean).join('\n'));P['メモ']=rt(`議事録AI「${m.title}」${fmtDay(m.created)}`);P['種類']={select:{name:m.kind==='call'?'フォロー':'その他'}}}
+  else P['メモ']=rt('議事録AIで手入力');return P}
+const nEligible=a=>!a.np&&!a.nskip&&!a.x&&a.t&&(SET.nscope==='all'||mine(a));
+let nBusy=false;
+async function syncNotion(o={}){if(!NOTION_ON)return;if(!SET.non&&!o.force)return;if(!SET.nurl||nBusy||!navigator.onLine)return;nBusy=true;let n=0,err=null;
+  try{outer:for(const m of Object.values(M)){if(m.sample||!m.summary)continue;for(const a of m.summary.actions||[]){if(!nEligible(a))continue;
+    try{const r=await nCall({op:'create',properties:nProps(m,a)});a.np=r.id;a.nurl=r.url;delete a.nerr;touch(m.id,300);n++}catch(e){err=e.message;a.nerr=err;break outer}}}}
+  finally{nBusy=false}
+  if(n)toast(`Notionの営業タスクに${n}件追加しました`);if(err){setSt('Notionに送れませんでした');if(o.force||n)toast('Notion：'+err)}
+  if(document.body.dataset.view==='home')renderHome();return{n,err}}
+function nUpdate(a,props){if(!NOTION_ON||!a.np||!SET.nurl)return;nCall({op:'update',id:a.np,properties:props}).catch(e=>setSt('Notionに反映できませんでした'))}
+function openNotionSet(){$('n-url').value=SET.nurl||'';$('n-sec').value=SET.nsec||'';$('n-scope').value=SET.nscope==='all'?'all':'mine';$('n-on').checked=!!SET.non;$('n-res').textContent=''}
+$('n-url').onchange=()=>{SET.nurl=$('n-url').value.trim();saveSet()};
+$('n-sec').onchange=()=>{SET.nsec=$('n-sec').value.trim();saveSet()};
+$('n-scope').onchange=()=>{SET.nscope=$('n-scope').value;saveSet()};
+$('n-gen').onclick=()=>{const a=new Uint8Array(12);crypto.getRandomValues(a);const v=[...a].map(x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('');$('n-sec').value=v;SET.nsec=v;saveSet();toast('合言葉を作りました。スクリプトのSECRETにも同じものを入れてください')};
+$('n-cpsec').onclick=()=>{if(!$('n-sec').value)return toast('先に合言葉を作ってください');copyText($('n-sec').value,'合言葉をコピーしました')};
+$('n-copy').onclick=()=>copyText(NOTION_GS,'中継スクリプトをコピーしました');
+$('n-test').onclick=async()=>{SET.nurl=$('n-url').value.trim();SET.nsec=$('n-sec').value.trim();saveSet();const r=$('n-res');r.className='';r.textContent='確認中…';
+  try{const j=await nCall({op:'ping'});r.className='ok';r.textContent=`つながりました（${j.title||'営業タスク'}）`}catch(e){r.className='ng';r.textContent=e.message}};
+$('n-now').onclick=async()=>{const r=$('n-res');r.className='';r.textContent='送信中…';const x=await syncNotion({force:true});if(!x)return;r.className=x.err?'ng':'ok';r.textContent=x.err?x.err:(x.n?`${x.n}件送りました`:'送るToDoはありませんでした')};
+$('n-on').onchange=()=>{const on=$('n-on').checked;if(!on){SET.non=false;saveSet();return}
+  if(!SET.nurl){$('n-on').checked=false;return toast('先に連携用URLを入れて、接続テストをしてください')}
+  const pend=allTodos().filter(x=>!x.m.sample&&nEligible(x.a));
+  const go=(sendOld)=>{if(!sendOld){for(const x of pend){x.a.nskip=1;touch(x.m.id,300)}}SET.non=true;saveSet();syncNotion()};
+  if(!pend.length)return go(true);
+  dialog(`<h3>今あるToDoも送りますか？</h3><p>まだNotionに送っていない未完了のToDoが${pend.length}件あります。</p><div class="row"><button type="button" id="ns-n">これからの分だけ</button><button type="button" class="pri" id="ns-y">${pend.length}件も送る</button></div>`,()=>{$('ns-n').onclick=()=>{closeDlg();go(false)};$('ns-y').onclick=()=>{closeDlg();go(true)}})};
+window.addEventListener('online',()=>syncNotion());
+
+/* ---------- 下に引っぱって更新 ---------- */
+(()=>{const ind=document.createElement('div');ind.className='ptr';ind.innerHTML='<span class="ptr-i">↓</span><span class="ptr-t">引っぱって更新</span>';document.body.prepend(ind);
+  let y0=null,dy=0,act=false;const TH=110;
+  const ok=e=>window.scrollY<=0&&!R.running&&document.body.dataset.view!=='rec'&&$('ovl').hidden&&!e.target.closest('textarea,input,select,[contenteditable],.rlist,.p-tr,.tabs,.htabs');
+  document.addEventListener('touchstart',e=>{if(e.touches.length!==1||!ok(e)){y0=null;return}y0=e.touches[0].clientY;dy=0;act=false},{passive:true});
+  document.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy<=0||window.scrollY>0){if(act){ind.style.transform='';act=false}return}
+    act=true;const d=Math.min(dy*0.5,90);ind.style.transform=`translate(-50%,${d}px)`;ind.classList.toggle('go',dy>TH);ind.querySelector('.ptr-t').textContent=dy>TH?'はなして更新':'引っぱって更新'},{passive:true});
+  document.addEventListener('touchend',()=>{if(y0==null)return;y0=null;if(act&&dy>TH){ind.classList.add('busy');ind.querySelector('.ptr-t').textContent='更新中…';ind.style.transform='translate(-50%,60px)';flushAll();
+      try{navigator.serviceWorker&&navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})}catch(e){}
+      syncNotion();setTimeout(()=>location.reload(),600)}else{ind.style.transform='';ind.classList.remove('go')}act=false},{passive:true});})();
+
 const mineRe=()=>new RegExp('^(自分|私|わたし|僕|俺|me'+(SET.me?'|'+SET.me.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(さん)?':'')+')$','i');
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 

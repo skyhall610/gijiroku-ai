@@ -1,0 +1,35 @@
+# 議事録AI（gijiroku-ai）— 作業メモ
+
+個人用の議事録・通話メモアプリ。Nottaのような使い方を、携帯（iPhone）中心で行う。
+公開先：https://skyhall610.github.io/gijiroku-ai/ （GitHub Pages、main ブランチの直下）
+持ち主：skyhall610。日本語で、専門用語を避けて説明すること。主な利用は携帯。
+
+## ファイル
+- index.html … アプリ本体（HTML・CSS・JSを1ファイルに収めている）
+- sw.js … オフライン用のサービスワーカー。**index.html を変えたら CACHE の版数（gijiroku-ai-vN）を必ず1つ上げる**
+- manifest.webmanifest / icon.svg / icon-180.png（iPhone用・角丸なし）/ icon-192.png / icon-512.png / icon-maskable.png
+- 設定画面の一番下に版数「議事録AI vX.Y」を表示している。更新したら上げる（現在 v2.3）
+
+## 仕組み
+- 保存：端末内の IndexedDB（DB名 gijiroku-ai、ストア recs＝記録、audio＝音声Blob）。サーバーなし
+- 設定：localStorage の gijiroku.settings
+  - prov：AIの使い方。copy＝Claudeアプリに依頼文をコピー（無料・既定）／gemini＝Gemini無料枠／anthropic＝Claude API
+  - key（Anthropic）、gkey（Gemini）、model、gmodel（既定 gemini-flash-latest）、txmode（tx＝Gemini 3.5 Transcribe／flash）、me（自分の名前）、audio（音声も保存）
+- リアルタイム文字起こし：ブラウザの SpeechRecognition（ja-JP）。止まっても MediaRecorder の録音は続く
+- 音声からの文字起こし：Gemini 3.5 Transcribe（話者の聞き分けあり、1回30分まで）。使えなければ通常のGeminiに自動で切り替え。長い音声は16kHzのWAVに変換して6分ごとに分割
+- 話者名の推測：文字起こし後にAIが呼びかけ・自己紹介から名前を付け、同じ人を1人にまとめる
+- 通話メモ：文字起こしを貼るか話して入力 → AIで要約・合意事項・ToDo（担当・期限・期限日付）
+- ToDoタブ：全記録のToDoを期限別に集約。手入力のToDoは id「_inbox」の記録に入る
+- 下に引っぱって更新（録音中は無効）
+
+## 保留中
+- Notion「営業タスク」への自動追加。コードは index.html にあり、NOTION_ON=false で無効、設定の欄（#s-notion）は hidden。
+  Google Apps Script の中継経由（Notionはブラウザから直接書き込めないため）。営業タスクの列：タスク名・期限・相手・取引先・内容・メモ・種類・区分・入力元・完了 など
+
+## できないこと（説明済み）
+- 通話そのものの録音（iPhoneの制限）。iPhoneの通話録音やボイスメモの音声ファイルを「取り込み」で読み込む
+- 画面を閉じた後の録音継続。携帯ではボイスメモで録音して取り込むのが確実
+
+## 確認のしかた
+ローカルで `python3 -m http.server` で開き、Playwright（スマホ幅 390×844）で操作して確認する。
+外部API（Anthropic / Gemini）はルートを差し替えて模擬応答で確認する。
