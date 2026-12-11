@@ -8,7 +8,7 @@
 - index.html … アプリ本体（HTML・CSS・JSを1ファイルに収めている）
 - sw.js … オフライン用のサービスワーカー。**index.html を変えたら CACHE の版数（gijiroku-ai-vN）を必ず1つ上げる**
 - manifest.webmanifest / icon.svg / icon-180.png（iPhone用・角丸なし）/ icon-192.png / icon-512.png / icon-maskable.png
-- 設定画面の一番下に版数「議事録AI vX.Y」を表示している。更新したら上げる（現在 v2.6）
+- 設定画面の一番下に版数「議事録AI vX.Y」を表示している。更新したら上げる（現在 v2.7）
 
 ## 仕組み
 - 保存：端末内の IndexedDB（DB名 gijiroku-ai、ストア recs＝記録、audio＝音声Blob）。サーバーなし
@@ -23,7 +23,11 @@
 - ToDoタブ：全記録のToDoを期限別に集約。手入力のToDoは id「_inbox」の記録に入る
 - 更新：携帯は下に引っぱる、PCも含め画面右上の更新ボタン（歯車の左）でも可（録音中は無効）
 - PCのオンライン会議：録音画面の「オンライン会議の相手の声も録る」をオンにすると、● で getDisplayMedia（画面＋システム音声）を求め、マイクと混ぜて MediaRecorder で録音。相手の声はリアルタイムには文字にならないので、終了時に音声から文字起こし（Geminiキーが必要）。設定は SET.sys
-- PCでの使い方：Edge/Chrome で公開先を開き「アプリとしてインストール」。Claudeとは無関係に単独で動く。データはPCと携帯で別々（バックアップの書き出し・読み込みで移せる）
+- PCでの使い方：Edge/Chrome で公開先を開き「アプリとしてインストール」。Claudeとは無関係に単独で動く（会社PCは「組織が管理」でインストール不可の場合あり→タブのまま使う）
+- 携帯とPCの同期（v2.7）：非公開リポジトリ skyhall610/gijiroku-data の records/<id>.json に1記録1ファイルで保存（GitHub Contents API、fine-grained トークンを各端末の設定に保存：SET.ghtok / SET.ghrepo / SET.ghon）。
+  同期状態は localStorage の gijiroku.sync（shas＝最後に見たファイルのsha、upd＝最後に同期した更新時刻、del＝送る削除）。
+  手順：一覧取得→shaが変わったものを取り込み（新しい方を採用）→削除は {deleted:true} のファイルで伝える→この端末で変わったものを送信。送信が409/422なら次の回で取り込んでから送る。
+  手入力ToDo（_inbox）は両端末の分を合わせる（削除したものは delk に記録）。音声は同期しない（録音した端末だけで再生・文字起こし）。録音中は同期しない
 
 ## 保留中
 - Notion「営業タスク」への自動追加。コードは index.html にあり、NOTION_ON=false で無効、設定の欄（#s-notion）は hidden。
