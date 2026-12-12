@@ -8,7 +8,7 @@
 - index.html … アプリ本体（HTML・CSS・JSを1ファイルに収めている）
 - sw.js … オフライン用のサービスワーカー。**index.html を変えたら CACHE の版数（gijiroku-ai-vN）を必ず1つ上げる**
 - manifest.webmanifest / icon.svg / icon-180.png（iPhone用・角丸なし）/ icon-192.png / icon-512.png / icon-maskable.png
-- 設定画面の一番下に版数「議事録AI vX.Y」を表示している。更新したら上げる（現在 v2.9）
+- 設定画面の一番下に版数「議事録AI vX.Y」を表示している。更新したら上げる（現在 v3.0）
 
 ## 仕組み
 - 保存：端末内の IndexedDB（DB名 gijiroku-ai、ストア recs＝記録、audio＝音声Blob）。サーバーなし
@@ -18,6 +18,7 @@
 - リアルタイム文字起こし：ブラウザの SpeechRecognition（ja-JP）。止まっても MediaRecorder の録音は続く
 - 音声からの文字起こし：Gemini 3.5 Transcribe（話者の聞き分けあり、1回30分まで）。使えなければ通常のGeminiに自動で切り替え。長い音声は16kHzのWAVに変換して6分ごとに分割
 - 話者名の推測：文字起こし後にAIが呼びかけ・自己紹介から名前を付け、同じ人を1人にまとめる
+- 自動要約（v3.0）：録音の「終了」・音声からの文字起こし完了・テキスト取り込みのあと autoSum(id) が要約とToDoを作る。AIが自動（gemini／anthropic）のときだけ。copy（Claudeアプリ）ではダイアログを出さず「Geminiにすると自動」と案内。設定 SET.autosum（既定オン、#s-autosum）。summarize(id) は記録IDを受け取れる
 - 通話メモ：文字起こしを貼るか話して入力 → AIで要約・合意事項・ToDo（担当・期限・期限日付）
 - ホームの「録音」は押した瞬間に録音を開始する。携帯幅（640px以下）では上の「録音」カードを隠し、下のタブバー中央の丸い赤ボタン（#b-rec2、記録とToDoの間）から録音する（同じタップで startRec を呼ぶ。マイク・音声認識の許可にはタップが必要なため）
 - ToDoタブ：全記録のToDoを期限別に集約。手入力のToDoは id「_inbox」の記録に入る

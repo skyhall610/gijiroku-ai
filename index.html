@@ -319,6 +319,7 @@ mark{background:var(--hl);color:inherit;border-radius:3px}
 <div class="sg"><h3>AI（要約・ToDo・質問）</h3>
 <label class="fl">AIの使い方<select id="s-prov"><option value="copy">Claudeアプリでまとめる（無料・キー不要）</option><option value="gemini">Gemini（無料枠・Googleのキー）</option><option value="anthropic">Claude API（有料・自動）</option></select></label>
 <p id="s-pdesc"></p>
+<label class="sw"><span>録音を終えたら自動で要約・ToDoを作る<br><small style="color:var(--mut);font-size:13px">「終了」を押したあと、ボタンを押さなくてもまとめます（AIの使い方が Gemini か Claude API のとき）</small></span><input type="checkbox" id="s-autosum"></label>
 <div id="s-pk">
 <label class="fl"><span id="s-klabel">APIキー</span><input id="s-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-..."></label>
 <div class="row"><button type="button" id="s-show">表示</button><button type="button" class="pri" id="s-test">保存して接続テスト</button><span id="s-res"></span></div>
@@ -363,7 +364,7 @@ mark{background:var(--hl);color:inherit;border-radius:3px}
 <div class="row"><button type="button" id="s-exp">バックアップを書き出す</button><button type="button" id="s-imp">バックアップを読み込む</button><input type="file" id="s-impf" accept=".json,application/json" hidden></div>
 <div class="row"><button type="button" class="dang" id="s-wipe">すべてのデータを削除</button></div>
 </div>
-<p style="font-size:12px;color:var(--mut);text-align:center;margin-top:18px">議事録AI v2.9</p>
+<p style="font-size:12px;color:var(--mut);text-align:center;margin-top:18px">議事録AI v3.0</p>
 </div></section>
 
 <style>
@@ -646,7 +647,7 @@ async function leaveRec(){const id=R.id;await pauseRec();liveText='';flushAll();
 $('r-back').onclick=async()=>{const id=await leaveRec();if(id)openDoc(id)};
 $('r-done').onclick=async()=>{const gap=R.srGap||R.sysUsed;R.srGap=false;R.sysUsed=false;const id=await leaveRec();if(!id)return;openDoc(id);const m=M[id];const chars=m.segs.map(x=>x.x).join('').length;
   if(m.audio&&m.audio.length&&(SET.gkey||gap)&&(gap||chars<(m.dur||0)*1.2)){transcribeAudio(id,{auto:true});return}
-  if(AI&&chars>=15&&!m.summary)summarize()};
+  autoSum(id)};
 
 
 /* ---------- 音声の保存と再生 ---------- */
@@ -764,7 +765,7 @@ async function transcribeAudio(id,o={}){const m=M[id];if(!m||!(m.audio&&m.audio.
     if(cur===id)renderDoc();
     toast((fellBack?'通常の方法で':'')+(failed?`文字起こしできました（一部 ${failed} か所は失敗）`:`${segs.length}件の発言を文字起こししました`));
     trUI('話者の名前を推測しています…');await guessNames(id,{silent:true});
-    if(AI&&!m.summary&&SET.prov!=='copy')summarize();else if(!m.summary&&AI)toast('「AI要約」タブからまとめられます');
+    if(!m.summary&&SET.autosum!==false&&AI&&!AI.manual)summarize(id);else if(!m.summary&&AI)toast('「AI要約」タブからまとめられます');
   }catch(e){if(!(e&&e.code==='cancelled'))toast((e&&e.message)||'文字起こしできませんでした')}
   finally{trBusy=null;trCtl=null;if(cur===id)renderPlayer()}}
 
@@ -852,8 +853,12 @@ function renderSum(){const m=M[cur],p=$('p-sum');
   $('sum-copy').onclick=()=>copyText(minutesMD(m),'議事録をコピーしました');
   const r=$('sum-re');if(r)r.onclick=summarize;
 }
-async function summarize(){const id=cur,m=M[id];if(!AI||!m.segs.length)return;if(sumBusy)return toast('別の要約を作成中です。終わるまでお待ちください');
-  sumBusy=id;sumCtl=new AbortController();setTab('sum');renderSum();
+function autoSum(id){const m=M[id];if(!m||m.summary||!m.segs.length||SET.autosum===false)return;
+  if(m.segs.map(x=>x.x).join('').length<15)return;
+  if(!AI||AI.manual){toast('設定で「AIの使い方」をGeminiにすると、自動で要約とToDoを作ります');return}
+  summarize(id)}
+async function summarize(arg){const id=typeof arg==='string'?arg:cur,m=M[id];if(!AI||!m||!m.segs.length)return;if(sumBusy)return toast('別の要約を作成中です。終わるまでお待ちください');
+  sumBusy=id;sumCtl=new AbortController();if(cur===id){setTab('sum');renderSum()}
   const bd=new Date(m.created),base=`${iso(bd)}（${'日月火水木金土'[bd.getDay()]}）`,call=m.kind==='call';
   const prompt=(call?`あなたは優秀な秘書です。以下は、ユーザー（自分）と${m.contact||'相手'}との電話の記録です。通話の文字起こし、または通話後にユーザーが口頭で話したメモのどちらかです。`:`あなたは優秀な議事録作成者です。以下は会議の文字起こしです（話者: 発言）。`)+`音声認識の誤変換は文脈から補正して読み取ってください。この${call?'通話':'会議'}の日付は ${base} です。
 次の形式のJSONだけを返してください。すべて日本語で書いてください。
@@ -940,7 +945,7 @@ function importDialog(){if(mode==='loading')return toast('読み込み中です�
   dialog(`<h3>取り込む</h3><p style="margin:0;color:var(--mut);font-size:14px"><b>音声ファイル</b>（ボイスメモの .m4a、.mp3、.wav など）を選ぶと、Geminiが文字起こしして要約・ToDoまで作ります。<br>文字起こしのテキスト（.txt / .srt / .vtt）や会議メモも取り込めます。</p><label>会議名<input id="im-t" placeholder="例：営業定例"></label><label>ファイルを選ぶ<input id="im-f" type="file" accept="audio/*,.m4a,.mp3,.wav,.aac,.ogg,.flac,.webm,.txt,.srt,.vtt,.md,text/plain"></label><label>または貼り付け<textarea id="im-x" placeholder="田中: それでは始めます&#10;佐藤: よろしくお願いします"></textarea></label><div class="row"><button type="button" data-close>キャンセル</button><button type="button" class="pri" id="im-go">取り込む</button></div>`);
   $('im-f').onchange=async()=>{const f=$('im-f').files[0];if(!f)return;if(isAudio(f)){importAudio(f,$('im-t').value.trim());return}$('im-x').value=await f.text();if(!$('im-t').value)$('im-t').value=f.name.replace(/\.[^.]+$/,'')};
   $('im-go').onclick=()=>{const t=$('im-x').value;if(!t.trim())return toast('テキストを入力してください');const p=parseImport(t);if(!p.segs.length)return toast('取り込める発言がありませんでした');
-    const m=newMeeting();Object.assign(m,p);if($('im-t').value.trim()){m.title=$('im-t').value.trim();m.autoTitle=false}M[m.id]=m;touch(m.id,0);closeDlg();openDoc(m.id);toast(`${p.segs.length}件の発言を取り込みました`);if(AI&&m.segs.length>=2)summarize()}}
+    const m=newMeeting();Object.assign(m,p);if($('im-t').value.trim()){m.title=$('im-t').value.trim();m.autoTitle=false}M[m.id]=m;touch(m.id,0);closeDlg();openDoc(m.id);toast(`${p.segs.length}件の発言を取り込みました`);if(m.segs.length>=2)autoSum(m.id)}}
 
 /* ---------- ダイアログ ---------- */
 function dialog(html,after){$('dlg').innerHTML=html;$('ovl').hidden=false;$('dlg').querySelectorAll('[data-close]').forEach(b=>b.onclick=closeDlg);if(after)after();else{const f=$('dlg').querySelector('input,button');f&&f.focus()}}
@@ -966,7 +971,7 @@ if(C){
 }
 
 /* ---------- 設定画面 ---------- */
-function openSet(){openNotionSet();openSyncSet();$('s-prov').value=SET.prov;provUI();$('s-key').type='password';$('s-show').textContent='表示';$('s-audio').checked=!!SET.audio;$('s-me').value=SET.me||'';$('s-res').textContent='';
+function openSet(){openNotionSet();openSyncSet();$('s-prov').value=SET.prov;provUI();$('s-key').type='password';$('s-show').textContent='表示';$('s-audio').checked=!!SET.audio;$('s-autosum').checked=SET.autosum!==false;$('s-me').value=SET.me||'';$('s-res').textContent='';
   $('s-sr').textContent=dict?'このブラウザでは話しながら自動で文字起こしできます。':'このブラウザでは自動の文字起こしが使えません。録音中はキーボードのマイクで入力できます（Safariで開くと使える場合があります）。';
   go('set');if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{$('s-usage').textContent=`記録はこの端末の中だけに保存されます（使用量 約${Math.max(1,Math.round((e.usage||0)/1048576))}MB）。機種変更や念のための保存には、バックアップを書き出してください（音声は含まれません）。`}).catch(()=>{})}
 
@@ -984,6 +989,7 @@ $('s-back').onclick=()=>go('home');
 $('s-show').onclick=()=>{const k=$('s-key');k.type=k.type==='password'?'text':'password';$('s-show').textContent=k.type==='password'?'表示':'隠す'};
 $('s-model').onchange=()=>{if(SET.prov==='gemini')SET.gmodel=$('s-model').value;else SET.model=$('s-model').value;saveSet();AI=makeAI()};
 $('s-audio').onchange=()=>{SET.audio=$('s-audio').checked;saveSet()};
+$('s-autosum').onchange=()=>{SET.autosum=$('s-autosum').checked;saveSet()};
 $('s-txmode').onchange=()=>{SET.txmode=$('s-txmode').value;saveSet()};
 $('s-gkey2').onchange=()=>{SET.gkey=$('s-gkey2').value.trim();saveSet();if(SET.prov==='gemini')AI=makeAI();toast('保存しました')};
 $('s-me').oninput=()=>{SET.me=$('s-me').value.trim();saveSet()};
