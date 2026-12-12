@@ -1,5 +1,5 @@
 // 議事録AI: オフラインでも開けるようにアプリ本体をキャッシュする
-const CACHE = 'gijiroku-ai-v17';
+const CACHE = 'gijiroku-ai-v18';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
