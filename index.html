@@ -118,6 +118,7 @@ body[data-view=home] #v-home .wrap{padding-bottom:calc(96px + env(safe-area-inse
 .htabs .recfab .rf svg{display:block;width:30px;height:30px}
 .htabs .recfab:active .rf{transform:scale(.94)}
 .sp-o{display:inline}.pc-o{display:none}
+body[data-htab=todo] #v-home .quick{display:none}body[data-htab=todo] #h-todo .tdadd{margin-top:0}
 .tdsort{grid-template-columns:minmax(0,1fr) auto}.tdsort #td-q{grid-column:1/-1}
 .tdadd{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}body[data-view=home] #toast{bottom:calc(104px + env(safe-area-inset-bottom))}.tdadd #td-in{grid-column:1/-1}.tdtool select{max-width:none}
 .td{grid-template-columns:30px minmax(0,1fr)}.td .rt{grid-column:2;flex-direction:row;align-items:center}
@@ -382,7 +383,7 @@ mark{background:var(--hl);color:inherit;border-radius:3px}
 <div class="row"><button type="button" id="s-exp">バックアップを書き出す</button><button type="button" id="s-imp">バックアップを読み込む</button><input type="file" id="s-impf" accept=".json,application/json" hidden></div>
 <div class="row"><button type="button" class="dang" id="s-wipe">すべてのデータを削除</button></div>
 </div>
-<p style="font-size:12px;color:var(--mut);text-align:center;margin-top:18px">議事録AI v3.7</p>
+<p style="font-size:12px;color:var(--mut);text-align:center;margin-top:18px">議事録AI v3.8</p>
 </div></section>
 
 <style>
@@ -548,7 +549,7 @@ $('brand').onclick=async()=>{if(R.running)return toast('録音中です。終了
 function hay(m){return[m.contact,m.title,m.memo,m.summary?.overview,(m.summary?.keywords||[]).join(' '),m.speakers.map(s=>s.name).join(' '),m.segs.map(s=>s.x).join(' ')].join(' ').toLowerCase()}
 function renderHome(){
   const n=allTodos().filter(t=>!t.a.x).length;$('todo-n').textContent=n;$('todo-n').hidden=!n;
-  $('h-list').hidden=htab!=='list';$('h-todo').hidden=htab!=='todo';[...$('htabs').children].forEach(b=>b.classList.toggle('on',b.dataset.h===htab));
+  document.body.dataset.htab=htab;$('h-list').hidden=htab!=='list';$('h-todo').hidden=htab!=='todo';[...$('htabs').children].forEach(b=>b.classList.toggle('on',b.dataset.h===htab));
   if(htab==='todo')return renderTodo();
   const q=$('q').value.trim().toLowerCase();
   const arr=sorted().filter(m=>(!q||hay(m).includes(q))&&(hf==='all'||(hf==='call'&&m.kind==='call')||(hf==='meet'&&m.kind!=='call')||(hf==='star'&&m.segs.some(s=>s.star))||(hf==='todo'&&openTodos(m)>0)));
