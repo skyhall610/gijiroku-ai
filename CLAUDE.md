@@ -8,7 +8,7 @@
 - index.html … アプリ本体（HTML・CSS・JSを1ファイルに収めている）
 - sw.js … オフライン用のサービスワーカー。**index.html を変えたら CACHE の版数（gijiroku-ai-vN）を必ず1つ上げる**
 - manifest.webmanifest / icon.svg / icon-180.png（iPhone用・角丸なし）/ icon-192.png / icon-512.png / icon-maskable.png
-- 設定画面の一番下に版数「議事録AI vX.Y」を表示している。更新したら上げる（現在 v2.7）
+- 設定画面の一番下に版数「議事録AI vX.Y」を表示している。更新したら上げる（現在 v2.8）
 
 ## 仕組み
 - 保存：端末内の IndexedDB（DB名 gijiroku-ai、ストア recs＝記録、audio＝音声Blob）。サーバーなし

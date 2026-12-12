@@ -357,7 +357,7 @@ mark{background:var(--hl);color:inherit;border-radius:3px}
 <div class="row"><button type="button" id="s-exp">バックアップを書き出す</button><button type="button" id="s-imp">バックアップを読み込む</button><input type="file" id="s-impf" accept=".json,application/json" hidden></div>
 <div class="row"><button type="button" class="dang" id="s-wipe">すべてのデータを削除</button></div>
 </div>
-<p style="font-size:12px;color:var(--mut);text-align:center;margin-top:18px">議事録AI v2.7</p>
+<p style="font-size:12px;color:var(--mut);text-align:center;margin-top:18px">議事録AI v2.8</p>
 </div></section>
 
 <style>
@@ -1081,11 +1081,13 @@ async function syncNow(o={}){if(!syncOn()&&!o.force)return null;if(!navigator.on
 function openSyncSet(){$('g-repo').value=SET.ghrepo||'skyhall610/gijiroku-data';$('g-tok').value=SET.ghtok||'';$('g-tok').type='password';$('g-show').textContent='表示';$('g-on').checked=!!SET.ghon;$('g-res').textContent='';$('g-last').textContent=GST.last?'最終同期：'+fmtDay(GST.last):''}
 $('g-show').onclick=()=>{const k=$('g-tok');k.type=k.type==='password'?'text':'password';$('g-show').textContent=k.type==='password'?'表示':'隠す'};
 $('g-repo').onchange=()=>{SET.ghrepo=$('g-repo').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/\/$/,'');saveSet()};
-$('g-tok').onchange=()=>{SET.ghtok=$('g-tok').value.trim();saveSet()};
-$('g-test').onclick=async()=>{SET.ghrepo=($('g-repo').value.trim()||'skyhall610/gijiroku-data').replace(/^https:\/\/github\.com\//,'').replace(/\/$/,'');SET.ghtok=$('g-tok').value.trim();saveSet();const r=$('g-res');
-  if(!SET.ghtok){r.className='ng';r.textContent='キーを入れてください';return}r.className='';r.textContent='確認中…';
+$('g-tok').onchange=()=>{SET.ghtok=$('g-tok').value.replace(/[\s\u200b-\u200d\ufeff]+/g,'');$('g-tok').value=SET.ghtok;saveSet()};
+$('g-test').onclick=async()=>{SET.ghrepo=($('g-repo').value.trim()||'skyhall610/gijiroku-data').replace(/^https:\/\/github\.com\//,'').replace(/\/$/,'');SET.ghtok=$('g-tok').value.replace(/[\s\u200b-\u200d\ufeff]+/g,'');$('g-tok').value=SET.ghtok;saveSet();const r=$('g-res');
+  if(!SET.ghtok){r.className='ng';r.textContent='キーを入れてください';return}
+  if(!/^(github_pat_|ghp_)/.test(SET.ghtok)){r.className='ng';r.textContent='キーの先頭が「github_pat_」になっていません。コピーした範囲を確認してください（今の先頭：'+SET.ghtok.slice(0,6)+'…）';return}
+  if(/^github_pat_/.test(SET.ghtok)&&SET.ghtok.length<80){r.className='ng';r.textContent='キーが途中までしか入っていないようです（'+SET.ghtok.length+'文字）。最後までコピーし直してください';return}r.className='';r.textContent='確認中…';
   try{const x=await fetch(`https://api.github.com/repos/${SET.ghrepo}`,{cache:'no-store',headers:{Authorization:'Bearer '+SET.ghtok,Accept:'application/vnd.github+json'}});
-    if(x.status===401)throw{message:'キーが正しくないか、期限が切れています'};if(x.status===404)throw{message:'保存場所が見つかりません（名前と、キーの対象リポジトリを確認）'};if(!x.ok)throw{message:'確認できませんでした（'+x.status+'）'};
+    if(x.status===401)throw{message:'GitHubがこのキーを受け付けませんでした（'+SET.ghtok.length+'文字）。キーを削除していないか、コピーの抜けがないか確認してください'};if(x.status===404)throw{message:'保存場所が見つかりません（名前と、キーの対象リポジトリを確認）'};if(!x.ok)throw{message:'確認できませんでした（'+x.status+'）'};
     const j=await x.json();if(j.permissions&&j.permissions.push===false)throw{message:'キーに書き込みの権限がありません'};
     r.className='ok';r.textContent='つながりました'+(j.private?'（非公開）':'（※公開リポジトリです。非公開にしてください）');
     if(!SET.ghon){SET.ghon=true;saveSet();$('g-on').checked=true}syncNow({force:true})}
