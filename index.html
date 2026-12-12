@@ -80,7 +80,15 @@ input,textarea{font-size:16px;border:1px solid var(--line);border-radius:10px;ba
 .tag{font-size:12px;font-weight:700;color:var(--rec);white-space:nowrap}
 .tag.t{color:var(--teal)}
 .none{color:var(--mut);padding:30px 4px}
-.tdadd{display:grid;grid-template-columns:minmax(0,1fr) 190px auto;gap:8px;margin-top:14px}
+.tdadd{display:grid;grid-template-columns:minmax(0,1fr) 190px 130px 200px auto;gap:8px;margin-top:14px}
+.tdtool{display:flex;gap:8px;margin-top:10px;align-items:center}
+.tdadd select,.tdtool select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);padding:0 10px;font:inherit;font-size:15px;min-width:0}.tdtool select{flex:1;max-width:340px}.tdtool button{white-space:nowrap}
+.pr{display:inline-grid;place-items:center;min-width:26px;min-height:22px;padding:0 6px;margin-right:6px;border-radius:6px;font-size:12px;font-weight:800;border:0;vertical-align:1px;line-height:1.6}
+.pr.p3{background:var(--rec);color:#fff}.pr.p2{background:#f3d9a8;color:#6b4300}.pr.p1{background:var(--soft);color:var(--mut)}
+button.pr{cursor:pointer}
+.td .tdc{min-height:30px;font:inherit;font-size:13px;padding:2px 6px;max-width:230px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+.td .tdc.no{color:var(--mut)}
+.cs{font-size:12px}
 .tdl{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--mut)}.tdl input{flex:1}
 .tdg{margin:18px 0 6px;font-size:13px;font-weight:700;color:var(--mut);display:flex;gap:6px}
 .tdg.od{color:var(--rec)}
@@ -106,25 +114,26 @@ body[data-view=home] #v-home .wrap{padding-bottom:calc(96px + env(safe-area-inse
 .htabs .recfab .rf{width:68px;height:68px;margin-top:-30px;margin-bottom:2px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#ff8a5c,#d81e5b 55%,#7a1150);border:4px solid var(--paper);box-shadow:0 8px 18px -6px rgba(150,20,70,.7)}
 .htabs .recfab .rf svg{display:block;width:30px;height:30px}
 .htabs .recfab:active .rf{transform:scale(.94)}
-.tdadd{grid-template-columns:minmax(0,1fr) auto}.tdadd .tdl{grid-row:2;grid-column:1/-1}
+.tdadd{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}body[data-view=home] #toast{bottom:calc(104px + env(safe-area-inset-bottom))}.tdadd #td-in{grid-column:1/-1}.tdtool select{max-width:none}
 .td{grid-template-columns:30px minmax(0,1fr)}.td .rt{grid-column:2;flex-direction:row;align-items:center}
 }
 </style>
 <section id="v-home" class="view"><div class="wrap">
 <div class="quick">
-<button id="q-call" class="qt call" type="button"><span class="qi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></span><b>通話メモ</b><small>通話の文字起こしを貼るか、話して入力 → AIがメモとToDoに</small></button>
+<button id="q-call" class="qt call" type="button"><span class="qi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></span><b>通話メモ</b><small>通話の文字起こしを貼るか、話して入力 → AIがメモとタスクに</small></button>
 <button id="b-rec" class="qt" type="button"><span class="qi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><b>録音</b><small>会議を文字起こし</small></button>
 <button id="b-imp" class="qt" type="button"><span class="qi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9 15l3 3 3-3"/></svg></span><b>取り込み</b><small>音声ファイル・テキスト</small></button>
 </div>
-<nav class="htabs" id="htabs"><button type="button" data-h="list" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>記録</button><button id="b-rec2" class="recfab" type="button" aria-label="録音"><span class="rf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>録音</button><button type="button" data-h="todo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 12l3 3 5-6"/></svg>ToDo<span id="todo-n" class="badge" hidden></span></button></nav>
+<nav class="htabs" id="htabs"><button type="button" data-h="list" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>記録</button><button id="b-rec2" class="recfab" type="button" aria-label="録音"><span class="rf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>録音</button><button type="button" data-h="todo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 12l3 3 5-6"/></svg>タスク<span id="todo-n" class="badge" hidden></span></button></nav>
 <div id="h-list">
 <input id="q" class="search" type="search" placeholder="相手・会議名・発言・要約を検索" aria-label="検索">
-<div class="chips" id="hchips"><button type="button" data-f="all" class="on">すべて</button><button type="button" data-f="call">通話</button><button type="button" data-f="meet">会議</button><button type="button" data-f="star">★ あり</button><button type="button" data-f="todo">未完了のToDo</button></div>
+<div class="chips" id="hchips"><button type="button" data-f="all" class="on">すべて</button><button type="button" data-f="call">通話</button><button type="button" data-f="meet">会議</button><button type="button" data-f="star">★ あり</button><button type="button" data-f="todo">未完了のタスク</button></div>
 <div id="cards" class="cards"></div>
 </div>
 <div id="h-todo" hidden>
-<form id="td-form" class="tdadd"><input id="td-in" placeholder="ToDoを追加" aria-label="ToDoを追加" enterkeyhint="done"><label class="tdl"><span>期限</span><input id="td-d" type="date" aria-label="期限"></label><button class="pri" type="submit">追加</button></form>
-<div class="chips" id="tdchips"><button type="button" data-t="all" class="on">すべて</button><button type="button" data-t="mine">自分の</button></div>
+<form id="td-form" class="tdadd"><input id="td-in" placeholder="タスクを追加" aria-label="タスクを追加" enterkeyhint="done"><select id="td-c" aria-label="案件"></select><select id="td-p" aria-label="重要度"><option value="高">重要度 高</option><option value="中" selected>重要度 中</option><option value="低">重要度 低</option></select><label class="tdl"><span>期限</span><input id="td-d" type="date" aria-label="期限"></label><button class="pri" type="submit">追加</button></form>
+<div class="tdtool"><select id="td-fc" aria-label="案件で絞り込み"></select><button type="button" id="td-ms">案件・用語の登録</button></div>
+<div class="chips" id="tdchips"><button type="button" data-t="all" class="on">すべて</button><button type="button" data-t="mine">自分の</button><button type="button" data-t="hi">重要度 高</button></div>
 <div id="td-list"></div>
 </div>
 </div></section>
@@ -156,7 +165,7 @@ body[data-view=home] #v-home .wrap{padding-bottom:calc(96px + env(safe-area-inse
 <dt>Google Pixel</dt><dd>Pixel 9 以降の「通話メモ」は日本語の文字起こしを通話履歴に残せます。開いてコピーし、ここに貼り付けます。</dd>
 <dt>Galaxy など</dt><dd>通話録音の文字起こし機能があれば、そのテキストをコピーして貼り付けます。録音アプリから書き出した .txt は、一覧の「取り込み」からも読み込めます。</dd>
 </dl></details>
-<div class="cbar"><button id="cl-save" type="button">そのまま保存</button><button id="cl-go" class="pri" type="button">AIでメモとToDoを作る</button></div>
+<div class="cbar"><button id="cl-save" type="button">そのまま保存</button><button id="cl-go" class="pri" type="button">AIでメモとタスクを作る</button></div>
 </div></section>
 
 <style>
@@ -258,7 +267,7 @@ button.tm{min-height:28px;padding:0 6px;border:0;background:none;font-size:13px;
 mark{background:var(--hl);color:inherit;border-radius:3px}
 </style>
 <div class="pane p-tr">
-<div class="trbar"><input id="t-q" type="search" placeholder="文字起こし内を検索" aria-label="文字起こし内を検索"><button type="button" id="t-star">★のみ</button><button type="button" id="t-spk">話者名</button><span id="t-cnt" class="cnt"></span></div>
+<div class="trbar"><input id="t-q" type="search" placeholder="文字起こし内を検索" aria-label="文字起こし内を検索"><button type="button" id="t-star">★のみ</button><button type="button" id="t-spk">話者名</button><button type="button" id="t-fix">誤字を直す</button><span id="t-cnt" class="cnt"></span></div>
 <div id="t-spked" class="spked" hidden></div>
 <div id="t-audio" class="player" hidden></div>
 <div id="t-segs"></div>
@@ -316,10 +325,10 @@ mark{background:var(--hl);color:inherit;border-radius:3px}
 </style>
 <section id="v-set" class="view"><div class="wrap narrow">
 <div class="recbar"><button id="s-back" class="ghost" type="button">← 戻る</button><h2 class="vt">設定</h2></div>
-<div class="sg"><h3>AI（要約・ToDo・質問）</h3>
+<div class="sg"><h3>AI（要約・タスク・質問）</h3>
 <label class="fl">AIの使い方<select id="s-prov"><option value="copy">Claudeアプリでまとめる（無料・キー不要）</option><option value="gemini">Gemini（無料枠・Googleのキー）</option><option value="anthropic">Claude API（有料・自動）</option></select></label>
 <p id="s-pdesc"></p>
-<label class="sw"><span>録音を終えたら自動で要約・ToDoを作る<br><small style="color:var(--mut);font-size:13px">「終了」を押したあと、ボタンを押さなくてもまとめます（AIの使い方が Gemini か Claude API のとき）</small></span><input type="checkbox" id="s-autosum"></label>
+<label class="sw"><span>録音を終えたら自動で要約・タスクを作る<br><small style="color:var(--mut);font-size:13px">「終了」を押したあと、ボタンを押さなくてもまとめます（AIの使い方が Gemini か Claude API のとき）</small></span><input type="checkbox" id="s-autosum"></label>
 <div id="s-pk">
 <label class="fl"><span id="s-klabel">APIキー</span><input id="s-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-..."></label>
 <div class="row"><button type="button" id="s-show">表示</button><button type="button" class="pri" id="s-test">保存して接続テスト</button><span id="s-res"></span></div>
@@ -332,12 +341,14 @@ mark{background:var(--hl);color:inherit;border-radius:3px}
 <div id="s-gk2"><label class="fl">音声の文字起こし用 GeminiのAPIキー（無料）<input id="s-gkey2" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AIza..."></label><p>録音した音声や、ボイスメモなどの音声ファイルを文字起こしするのに使います。Google AI Studio（aistudio.google.com）で無料で作れます。</p></div>
 <label class="fl">音声の文字起こし方式<select id="s-txmode"><option value="tx">専用モデル（声で話者を聞き分け・おすすめ）</option><option value="flash">通常のGemini</option></select></label><p>専用モデルが使えない場合は、自動で通常のGeminiに切り替えます。</p>
 </div>
-<div class="sg"><h3>ToDo</h3>
+<div class="sg"><h3>タスク・誤字の修正</h3>
+<div class="row" style="justify-content:flex-start;margin-bottom:10px"><button type="button" id="s-ms">案件・用語の登録</button></div>
+<label class="sw"><span>文字起こしの誤字をAIで直す<br><small style="color:var(--mut);font-size:13px">録音を終えたあと、過去の記録と登録した言葉を手がかりに、聞き間違いを直します（GeminiのキーかClaude APIが必要）</small></span><input type="checkbox" id="s-fix"></label>
 <label class="fl">自分の名前<input id="s-me" placeholder="例：田中" autocomplete="off"></label>
-<p>担当がこの名前か「自分」のToDoを「自分の」に表示します。</p>
+<p>担当がこの名前か「自分」のタスクを「自分の」に表示します。</p>
 </div>
 <div class="sg"><h3>携帯とPCの同期（GitHub）</h3>
-<p>記録・ToDo・メモを、GitHubの非公開の保存場所（gijiroku-data）を通して、携帯とPCで同じにします。音声は同期されず、録音した端末に残ります。携帯とPCの両方で同じ設定をしてください。</p>
+<p>記録・タスク・メモを、GitHubの非公開の保存場所（gijiroku-data）を通して、携帯とPCで同じにします。音声は同期されず、録音した端末に残ります。携帯とPCの両方で同じ設定をしてください。</p>
 <label class="fl">保存場所<input id="g-repo" placeholder="skyhall610/gijiroku-data" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
 <label class="fl">同期用のキー<input id="g-tok" type="password" placeholder="github_pat_..." autocomplete="off" autocapitalize="off" spellcheck="false"></label>
 <div class="row"><button type="button" id="g-show">表示</button><button type="button" class="pri" id="g-test">保存して接続テスト</button><span id="g-res"></span></div>
@@ -345,7 +356,7 @@ mark{background:var(--hl);color:inherit;border-radius:3px}
 <div class="row"><button type="button" id="g-now">今すぐ同期</button><span id="g-last" style="font-size:13px;color:var(--mut)"></span></div>
 </div>
 <div class="sg" id="s-notion" hidden><h3>Notion連携（営業タスク）</h3>
-<p>ToDoを、Notionの「営業タスク」に自動で追加します。完了のチェックや期限の変更もNotionに反映されます。最初に一度だけ準備が必要です（PCで10分ほど）。</p>
+<p>タスクを、Notionの「営業タスク」に自動で追加します。完了のチェックや期限の変更もNotionに反映されます。最初に一度だけ準備が必要です（PCで10分ほど）。</p>
 <details class="how"><summary>準備の手順を見る</summary><dl>
 <dt>1. Notionの連携用キーを作る</dt><dd>PCで notion.so/profile/integrations を開き「新しいインテグレーション」→ 名前を「議事録AI」にして作成。「内部インテグレーションシークレット」をコピーします。次に「営業タスク」を開き、右上の「…」→「接続」→「議事録AI」を追加します。</dd>
 <dt>2. Googleで中継を作る（無料）</dt><dd>script.google.com で「新しいプロジェクト」を作り、中身を消して、下の「中継スクリプトをコピー」の内容を貼り付けて保存します。</dd>
@@ -355,7 +366,7 @@ mark{background:var(--hl);color:inherit;border-radius:3px}
 <label class="fl">連携用URL<input id="n-url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
 <label class="fl">合言葉<input id="n-sec" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
 <div class="row"><button type="button" id="n-gen">合言葉を作る</button><button type="button" id="n-cpsec">合言葉をコピー</button></div>
-<label class="fl">送るToDo<select id="n-scope"><option value="mine">自分のToDoだけ</option><option value="all">すべて（相手の約束も）</option></select></label>
+<label class="fl">送るタスク<select id="n-scope"><option value="mine">自分のタスクだけ</option><option value="all">すべて（相手の約束も）</option></select></label>
 <label class="sw"><span>自動でNotionに送る</span><input type="checkbox" id="n-on"></label>
 <div class="row"><button type="button" class="pri" id="n-test">接続テスト</button><button type="button" id="n-now">今すぐ送る</button><span id="n-res"></span></div>
 </div>
@@ -364,7 +375,7 @@ mark{background:var(--hl);color:inherit;border-radius:3px}
 <div class="row"><button type="button" id="s-exp">バックアップを書き出す</button><button type="button" id="s-imp">バックアップを読み込む</button><input type="file" id="s-impf" accept=".json,application/json" hidden></div>
 <div class="row"><button type="button" class="dang" id="s-wipe">すべてのデータを削除</button></div>
 </div>
-<p style="font-size:12px;color:var(--mut);text-align:center;margin-top:18px">議事録AI v3.1</p>
+<p style="font-size:12px;color:var(--mut);text-align:center;margin-top:18px">議事録AI v3.2</p>
 </div></section>
 
 <style>
@@ -476,7 +487,7 @@ const DLA={async save({filename,data,type}){const blob=data instanceof Blob?data
   try{const f=new File([blob],filename,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')throw{code:'cancelled'}}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}};
 
-let M={},cur=null,mode='loading',col=COLX,hf='all',htab='list',tdf='all',loaded=false,AI=null,DL=null,dict=null;
+let M={},cur=null,mode='loading',col=COLX,hf='all',htab='list',tdf='all',tdfc='*',loaded=false,AI=null,DL=null,dict=null;
 const tm={},busy={},again={},chats={};
 const setSt=t=>{$('st').textContent=t};
 let toastT;const toast=t=>{const e=$('toast');e.textContent=t;e.style.pointerEvents='none';e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2200)};
@@ -494,7 +505,7 @@ function sample(){const m=newMeeting();const S=[['a',0,'それでは週次の定
 const spk=(m,id)=>m.speakers.find(s=>s.id===id)||{id,name:'話者'};
 const spkColor=(m,id)=>COLORS[Math.max(0,m.speakers.findIndex(s=>s.id===id))%COLORS.length];
 const openTodos=m=>(m.summary?.actions||[]).filter(a=>!a.x).length;
-const recs=()=>Object.values(M).filter(m=>m.kind!=='inbox');
+const recs=()=>Object.values(M).filter(m=>m.kind!=='inbox'&&m.kind!=='master');
 const sorted=()=>recs().sort((a,b)=>(b.created||0)-(a.created||0));
 const clean=m=>{const c=JSON.parse(JSON.stringify(m));delete c.sample;return c};
 
@@ -538,30 +549,71 @@ function renderHome(){
   $('cards').innerHTML=arr.map(m=>{const n=openTodos(m),st=m.segs.filter(s=>s.star).length,call=m.kind==='call';
     let snip=m.summary?.overview||m.segs.slice(0,3).map(s=>s.x).join(' ')||m.memo||'（まだ内容がありません）';
     if(q&&!m.summary?.overview?.toLowerCase().includes(q)){const hit=m.segs.find(s=>s.x.toLowerCase().includes(q));if(hit)snip=hit.x}
-    return`<button type="button" class="card" data-id="${esc(m.id)}"><span class="ki${call?' c':''}">${call?I_PHONE:I_MIC}</span><b>${hl(m.title||'無題',q)}</b><span class="m"><span>${esc(fmtDay(m.created))}</span>${call?(m.contact?`<span>${hl(m.contact,q)}</span>`:''):`<span>${esc(fmtDur(m.dur))}</span><span>${m.speakers.length}人</span>`}${n?`<span class="tag">ToDo ${n}</span>`:''}${st?`<span class="tag">★${st}</span>`:''}${!m.summary?'<span class="tag t">未要約</span>':''}${m.sample?'<span class="tag t">サンプル</span>':''}</span><p>${hl(snip.slice(0,160),q)}</p></button>`}).join('');
+    return`<button type="button" class="card" data-id="${esc(m.id)}"><span class="ki${call?' c':''}">${call?I_PHONE:I_MIC}</span><b>${hl(m.title||'無題',q)}</b><span class="m"><span>${esc(fmtDay(m.created))}</span>${call?(m.contact?`<span>${hl(m.contact,q)}</span>`:''):`<span>${esc(fmtDur(m.dur))}</span><span>${m.speakers.length}人</span>`}${n?`<span class="tag">タスク ${n}</span>`:''}${st?`<span class="tag">★${st}</span>`:''}${!m.summary?'<span class="tag t">未要約</span>':''}${m.sample?'<span class="tag t">サンプル</span>':''}</span><p>${hl(snip.slice(0,160),q)}</p></button>`}).join('');
 }
 $('htabs').onclick=e=>{const b=e.target.closest('button');if(!b||!b.dataset.h)return;htab=b.dataset.h;renderHome();window.scrollTo(0,0)};
 
-/* ---------- ToDo ---------- */
-function inbox(){if(!M._inbox)M._inbox={id:'_inbox',kind:'inbox',title:'ToDo',created:0,dur:0,speakers:[],segs:[],memo:'',summary:{overview:'',points:[],decisions:[],actions:[],keywords:[]},upd:0};return M._inbox}
+/* ---------- 案件マスター・用語集 ---------- */
+function master(){if(!M._master)M._master={id:'_master',kind:'master',title:'案件・用語',created:0,dur:0,speakers:[],segs:[],memo:'',summary:null,cases:[],words:[],upd:0};const x=M._master;if(!Array.isArray(x.cases))x.cases=[];if(!Array.isArray(x.words))x.words=[];return x}
+const normC=v=>String(v||'').normalize('NFKC').toLowerCase().replace(/さん|様|殿/g,'').replace(/[\s・･\-_、,.。()「」【】\[\]]/g,'');
+function caseList(){return master().cases.filter(c=>c&&c.n)}
+function matchCase(v){const k=normC(v);if(!k)return'';const L=caseList();
+  for(const c of L){if(normC(c.n)===k||(c.a||[]).some(a=>normC(a)===k))return c.n}
+  if(k.length<2)return'';
+  const hit=L.filter(c=>[c.n,...(c.a||[])].some(x=>{const n=normC(x);return n.length>=2&&(k.includes(n)||n.includes(k))}));
+  return hit.length===1?hit[0].n:''}
+function glossary(){const W=new Map();const add=(w,n)=>{w=String(w||'').trim();if(w.length<2||w.length>30||/^話者\d+$/.test(w)||w==='自分'||w==='相手')return;W.set(w,(W.get(w)||0)+n)};
+  for(const c of caseList()){add(c.n,99);(c.a||[]).forEach(a=>add(a,99))}
+  master().words.forEach(w=>add(w,99));if(SET.me)add(SET.me,99);
+  for(const m of recs()){if(m.sample)continue;add(m.contact,3);m.speakers.forEach(sp=>add(sp.name,3));(m.summary?.keywords||[]).forEach(k=>add(k,1))}
+  return[...W.entries()].filter(([,n])=>n>=2).sort((a,b)=>b[1]-a[1]).slice(0,250).map(([w])=>w)}
+function caseOpts(sel,first){const L=caseList();const has=!sel||L.some(c=>c.n===sel);return(first||'<option value="">案件：未設定</option>')+(has?'':`<option value="${esc(sel)}" selected>${esc(sel)}（未登録）</option>`)+L.map(c=>`<option value="${esc(c.n)}"${c.n===sel?' selected':''}>${esc(c.n)}</option>`).join('')}
+function openMaster(){const x=master();
+  dialog(`<h3>案件・用語の登録</h3><p style="font-size:14px;margin:0 0 8px">AIがタスクを作るとき、案件名は<b>ここに登録した名前の中からだけ</b>選びます。登録した言葉は、文字起こしの誤字を直すときの手がかりにもなります。</p>
+<label class="fl">案件名（1行に1つ）<textarea id="ms-c" style="min-height:140px" placeholder="例）&#10;ABC社 ティッシュ見積&#10;石崎商店 契約更新 = 石崎、いしざき">${esc(caseList().map(c=>c.n+((c.a||[]).length?' = '+c.a.join('、'):'')).join('\n'))}</textarea></label>
+<p style="font-size:13px;color:var(--mut);margin:4px 0 10px">「=」のあとに、会話での呼び方（略した名前・読み方）を「、」で区切って書くと、AIが見分けやすくなります。</p>
+<label class="fl">よく出る言葉（人の名前・会社名・商品名など、1行に1つ）<textarea id="ms-w" style="min-height:110px" placeholder="例）&#10;坂井&#10;昌普久苑&#10;ユニ・チャーム">${esc(x.words.join('\n'))}</textarea></label>
+<p style="font-size:13px;color:var(--mut);margin:4px 0 10px">過去の記録に出てきた相手の名前やキーワードも、自動で手がかりに使います。</p>
+<div class="row"><button type="button" data-close>キャンセル</button><button type="button" class="pri" id="ms-ok">保存</button></div>`,()=>{
+  $('ms-ok').onclick=()=>{const cases=[],seen=new Set();for(const l of $('ms-c').value.split('\n')){const[n,a]=l.split(/[=＝]/);const nm=(n||'').trim().slice(0,60);if(!nm||seen.has(normC(nm)))continue;seen.add(normC(nm));cases.push({n:nm,a:(a||'').split(/[、,，]/).map(v=>v.trim()).filter(Boolean).slice(0,10)})}
+    x.cases=cases;x.words=[...new Set($('ms-w').value.split('\n').map(v=>v.trim()).filter(Boolean))].slice(0,500);
+    let n=0;for(const{m,a}of allTodos()){if(!a.c&&a.cs){const c=matchCase(a.cs);if(c){a.c=c;delete a.cs;touch(m.id,300);n++}}}
+    touch(x.id,0);closeDlg();renderHome();if(document.body.dataset.view==='doc')renderDoc();toast(`保存しました（案件 ${cases.length}件）`+(n?`。${n}件のタスクに案件を付けました`:''))}})}
+
+/* ---------- タスク ---------- */
+function inbox(){if(!M._inbox)M._inbox={id:'_inbox',kind:'inbox',title:'タスク',created:0,dur:0,speakers:[],segs:[],memo:'',summary:{overview:'',points:[],decisions:[],actions:[],keywords:[]},upd:0};return M._inbox}
 function allTodos(){const out=[];for(const m of Object.values(M))(m.summary?.actions||[]).forEach((a,i)=>out.push({m,a,i}));return out}
 const mine=a=>!a.w||mineRe().test(a.w.trim());
+const PRI={高:3,中:2,低:1};const prOf=a=>PRI[a.pr]?a.pr:'中';
+const prTag=(a,btn)=>btn?`<button type="button" class="pr p${PRI[prOf(a)]}" data-pr="1" title="タップで重要度を変更" aria-label="重要度 ${prOf(a)}">${prOf(a)}</button>`:`<span class="pr p${PRI[prOf(a)]}">${prOf(a)}</span>`;
 function renderTodo(){const t=todayISO();
-  let L=allTodos();if(tdf==='mine')L=L.filter(x=>mine(x.a));
+  $('td-c').innerHTML=caseOpts($('td-c').value);
+  if(tdfc!=='*'&&tdfc!==''&&!caseList().some(c=>c.n===tdfc)&&!allTodos().some(x=>x.a.c===tdfc))tdfc='*';
+  $('td-fc').innerHTML=`<option value="*">すべての案件</option><option value="">案件：未設定</option>`+caseList().map(c=>`<option value="${esc(c.n)}">${esc(c.n)}</option>`).join('');$('td-fc').value=tdfc;if($('td-fc').value!==tdfc){const o=document.createElement('option');o.value=tdfc;o.textContent=tdfc;$('td-fc').append(o);$('td-fc').value=tdfc}
+  let L=allTodos();if(tdf==='mine')L=L.filter(x=>mine(x.a));if(tdf==='hi')L=L.filter(x=>prOf(x.a)==='高');if(tdfc!=='*')L=L.filter(x=>(x.a.c||'')===tdfc);
   const G=[['od','期限切れ',x=>!x.a.x&&x.a.dd&&x.a.dd<t],['td','今日',x=>!x.a.x&&x.a.dd===t],['up','これから',x=>!x.a.x&&x.a.dd&&x.a.dd>t],['nd','期限なし',x=>!x.a.x&&!x.a.dd],['dn','完了',x=>x.a.x]];
   const row=x=>{const{m,a,i}=x,ib=m.kind==='inbox',od=!a.x&&a.dd&&a.dd<t;
-    return`<div class="td${a.x?' done':''}" data-r="${esc(m.id)}" data-i="${i}"><input type="checkbox" ${a.x?'checked':''} aria-label="完了"><div><span class="tdt">${esc(a.t)}</span><small>${a.w&&!mine(a)?`<span>担当：${esc(a.w)}</span>`:''}${a.d&&!a.dd?`<span>${esc(a.d)}</span>`:''}${ib?'':`<button type="button" data-open="1">${m.kind==='call'?'通話':'会議'}：${esc(m.title)}</button>`}${NOTION_ON&&a.nurl&&/^https:\/\//.test(a.nurl)?`<a href="${esc(a.nurl)}" target="_blank" rel="noopener" style="font-size:12px;color:var(--teal);font-weight:700">Notion ✓</a>`:(NOTION_ON&&a.nerr&&SET.non?'<span style="color:var(--rec)">Notion未送信</span>':'')}</small></div><div class="rt"><input type="date" class="tdd${od?' od':''}" value="${esc(a.dd||'')}" aria-label="期限">${ib?'<button type="button" class="ib" data-del="1" aria-label="削除">×</button>':''}</div></div>`};
-  let h='';for(const[k,label,f]of G){let g=L.filter(f);if(!g.length)continue;g.sort((a,b)=>(a.a.dd||'9').localeCompare(b.a.dd||'9')||(b.m.created||0)-(a.m.created||0));if(k==='dn')g=g.slice(0,30);h+=`<div class="tdg ${k}"><span>${label}</span><span>${g.length}</span></div>`+g.map(row).join('')}
-  $('td-list').innerHTML=h||`<p class="none">${tdf==='mine'?'自分のToDoはありません。':'ToDoはまだありません。'}通話メモや会議をAIでまとめると、ここに自動で集まります。</p>`;
+    return`<div class="td${a.x?' done':''}" data-r="${esc(m.id)}" data-i="${i}"><input type="checkbox" ${a.x?'checked':''} aria-label="完了"><div><span class="tdt">${prTag(a,true)}${esc(a.t)}</span><small><select class="tdc${a.c?'':' no'}" aria-label="案件">${caseOpts(a.c||'')}</select>${!a.c&&a.cs?`<button type="button" class="cs" data-addc="1">＋「${esc(a.cs)}」を案件に登録</button>`:''}${a.w&&!mine(a)?`<span>担当：${esc(a.w)}</span>`:''}${a.d&&!a.dd?`<span>${esc(a.d)}</span>`:''}${ib?'':`<button type="button" data-open="1">${m.kind==='call'?'通話':'会議'}：${esc(m.title)}</button>`}${NOTION_ON&&a.nurl&&/^https:\/\//.test(a.nurl)?`<a href="${esc(a.nurl)}" target="_blank" rel="noopener" style="font-size:12px;color:var(--teal);font-weight:700">Notion ✓</a>`:(NOTION_ON&&a.nerr&&SET.non?'<span style="color:var(--rec)">Notion未送信</span>':'')}</small></div><div class="rt"><input type="date" class="tdd${od?' od':''}" value="${esc(a.dd||'')}" aria-label="期限">${ib?'<button type="button" class="ib" data-del="1" aria-label="削除">×</button>':''}</div></div>`};
+  let h='';for(const[k,label,f]of G){let g=L.filter(f);if(!g.length)continue;g.sort((a,b)=>(a.a.dd||'9').localeCompare(b.a.dd||'9')||PRI[prOf(b.a)]-PRI[prOf(a.a)]||(b.m.created||0)-(a.m.created||0));if(k==='dn')g=g.slice(0,30);h+=`<div class="tdg ${k}"><span>${label}</span><span>${g.length}</span></div>`+g.map(row).join('')}
+  $('td-list').innerHTML=h||`<p class="none">${tdf!=='all'||tdfc!=='*'?'当てはまるタスクはありません。':'タスクはまだありません。通話メモや会議をAIでまとめると、ここに自動で集まります。'}</p>`;
 }
+$('td-fc').onchange=()=>{tdfc=$('td-fc').value;renderTodo()};
+$('td-ms').onclick=openMaster;
+function addCaseFromTask(nm){nm=String(nm||'').trim();if(!nm)return;const x=master();if(!matchCase(nm)){x.cases.push({n:nm,a:[]});touch(x.id,0)}const c=matchCase(nm)||nm;
+  for(const{m,a}of allTodos())if(!a.c&&a.cs&&(normC(a.cs)===normC(nm)||matchCase(a.cs)===c)){a.c=c;delete a.cs;touch(m.id,300)}
+  renderHome();toast(`「${c}」を案件に登録しました`)}
 $('tdchips').onclick=e=>{const b=e.target.closest('button');if(!b)return;tdf=b.dataset.t;[...$('tdchips').children].forEach(x=>x.classList.toggle('on',x===b));renderTodo()};
-$('td-form').onsubmit=e=>{e.preventDefault();const v=$('td-in').value.trim();if(!v)return;const ib=inbox();ib.summary.actions.unshift({t:v,w:'自分',d:'',dd:$('td-d').value||'',x:false});$('td-in').value='';$('td-d').value='';touch(ib.id,300);renderHome();syncNotion()};
+$('td-form').onsubmit=e=>{e.preventDefault();const v=$('td-in').value.trim();if(!v)return;const ib=inbox();ib.summary.actions.unshift({t:v,w:'自分',d:'',dd:$('td-d').value||'',x:false,c:$('td-c').value||'',pr:$('td-p').value||'中'});$('td-p').value='中';$('td-in').value='';$('td-d').value='';touch(ib.id,300);renderHome();syncNotion()};
 $('td-list').addEventListener('change',e=>{const r=e.target.closest('.td');if(!r)return;const m=M[r.dataset.r];const a=m&&m.summary.actions[+r.dataset.i];if(!a)return;
   if(e.target.type==='checkbox'){a.x=e.target.checked;r.classList.toggle('done',a.x);touch(m.id);nUpdate(a,{'完了':{checkbox:a.x}});setTimeout(renderHome,350);if(a.x)toast('完了にしました')}
-  else if(e.target.classList.contains('tdd')){a.dd=e.target.value;touch(m.id);nUpdate(a,{'期限':{date:a.dd?{start:a.dd}:null}});renderHome()}});
+  else if(e.target.classList.contains('tdd')){a.dd=e.target.value;touch(m.id);nUpdate(a,{'期限':{date:a.dd?{start:a.dd}:null}});renderHome()}
+  else if(e.target.classList.contains('tdc')){a.c=e.target.value;if(a.c)delete a.cs;touch(m.id);renderHome()}});
 $('td-list').addEventListener('click',e=>{const r=e.target.closest('.td');if(!r)return;const m=M[r.dataset.r];if(!m)return;
-  if(e.target.closest('[data-open]'))openDoc(m.id);
-  else if(e.target.closest('[data-del]')){const i=+r.dataset.i,a=m.summary.actions[i];m.summary.actions.splice(i,1);if(m.kind==='inbox'){(m.delk=m.delk||[]).push(a.t+'|'+(a.dd||''))}touch(m.id);renderHome();toastUndo('ToDoを削除しました',()=>{m.summary.actions.splice(i,0,a);touch(m.id);renderHome()})}});
+  const a0=m.summary&&m.summary.actions[+r.dataset.i];
+  if(e.target.closest('[data-pr]')&&a0){a0.pr={高:'中',中:'低',低:'高'}[prOf(a0)];touch(m.id);renderTodo()}
+  else if(e.target.closest('[data-addc]')&&a0){addCaseFromTask(a0.cs)}
+  else if(e.target.closest('[data-open]'))openDoc(m.id);
+  else if(e.target.closest('[data-del]')){const i=+r.dataset.i,a=m.summary.actions[i];m.summary.actions.splice(i,1);if(m.kind==='inbox'){(m.delk=m.delk||[]).push(a.t+'|'+(a.dd||''))}touch(m.id);renderHome();toastUndo('タスクを削除しました',()=>{m.summary.actions.splice(i,0,a);touch(m.id);renderHome()})}});
 
 /* ---------- 通話メモ ---------- */
 let CL={listening:false};
@@ -579,7 +631,7 @@ function textToSegs(text){
   return{segs:segs.map((x,i)=>({id:uid(),t:0,s:'me',x})),speakers:[{id:'me',name:'自分'}],dur:0}}
 async function saveCall(withAI){const t=$('cl-tx').value.trim();if(!t)return toast('内容を入力するか、貼り付けてください');await stopCallMic();
   const who=$('cl-who').value.trim();const m=newCall(who);const p=textToSegs(t);m.segs=p.segs;m.speakers=p.speakers;m.dur=p.dur&&p.segs.some(s=>s.t>0)?p.dur:0;
-  M[m.id]=m;touch(m.id,0);clearDraft();openDoc(m.id);if(withAI){if(AI)summarize();else toast('保存しました。AIを使うには設定でAIの使い方を選んでください')}else toast('保存しました')}
+  M[m.id]=m;touch(m.id,0);clearDraft();openDoc(m.id);if(withAI){if(AI){await fixTypos(m.id,{silent:true});summarize(m.id)}else toast('保存しました。AIを使うには設定でAIの使い方を選んでください')}else toast('保存しました')}
 $('cl-go').onclick=()=>saveCall(true);$('cl-save').onclick=()=>saveCall(false);
 $('cl-mic').onclick=()=>{if(!dict)return;if(CL.listening){dict.stop().catch(()=>{});return}
   dict.start().catch(e=>{const c=e&&e.code;if(c==='not_granted'||c==='unavailable'){dict=null;$('cl-mic').hidden=true;toast('音声入力は使えません。キーボードのマイクをお使いください')}else if(c!=='stopped'&&c!=='dismissed')toast('音声入力を開始できませんでした')})};
@@ -647,7 +699,7 @@ async function leaveRec(){const id=R.id;await pauseRec();liveText='';flushAll();
 $('r-back').onclick=async()=>{const id=await leaveRec();if(id)openDoc(id)};
 $('r-done').onclick=async()=>{const gap=R.srGap||R.sysUsed;R.srGap=false;R.sysUsed=false;const id=await leaveRec();if(!id)return;openDoc(id);const m=M[id];const chars=m.segs.map(x=>x.x).join('').length;
   if(m.audio&&m.audio.length&&(SET.gkey||gap)&&(gap||chars<(m.dur||0)*1.2)){transcribeAudio(id,{auto:true});return}
-  autoSum(id)};
+  postRec(id)};
 
 
 /* ---------- 音声の保存と再生 ---------- */
@@ -764,10 +816,36 @@ async function transcribeAudio(id,o={}){const m=M[id];if(!m||!(m.audio&&m.audio.
     m.speakers=used.map((sid,i)=>({id:sid,name:'話者'+(i+1)}));m.segs=segs;if(!m.dur)m.dur=segs[segs.length-1].t+5;touch(id,0);
     if(cur===id)renderDoc();
     toast((fellBack?'通常の方法で':'')+(failed?`文字起こしできました（一部 ${failed} か所は失敗）`:`${segs.length}件の発言を文字起こししました`));
-    trUI('話者の名前を推測しています…');await guessNames(id,{silent:true});
+    trUI('誤字を確認しています…');await fixTypos(id,{silent:true});trUI('話者の名前を推測しています…');await guessNames(id,{silent:true});
     if(!m.summary&&SET.autosum!==false&&AI&&!AI.manual)summarize(id);else if(!m.summary&&AI)toast('「AI要約」タブからまとめられます');
   }catch(e){if(!(e&&e.code==='cancelled'))toast((e&&e.message)||'文字起こしできませんでした')}
   finally{trBusy=null;trCtl=null;if(cur===id)renderPlayer()}}
+
+/* ---------- 文字起こしの誤字をAIで直す ---------- */
+let fixBusy=null;
+async function fixTypos(id,o={}){const m=M[id];if(!m||!m.segs.length)return 0;if(SET.fix===false&&!o.force)return 0;
+  const L=textLLM();if(!L){if(o.force)toast('誤字の修正には、設定でGeminiのキーかClaude APIを入れてください');return 0}
+  if(fixBusy){if(o.force)toast('誤字を確認中です。少しお待ちください');return 0}
+  fixBusy=id;const segs=m.segs.slice(),G=glossary();const fixes=[];
+  const ctx=`${m.kind==='call'?'電話':'会議'}「${m.title}」${m.contact?`（相手：${m.contact}）`:''}${m.memo?`\nメモ：${m.memo.slice(0,800)}`:''}`;
+  const B=[];let b=[],len=0;segs.forEach((sg,i)=>{const l=`${i}|${sg.x}`;if(len+l.length>6000&&b.length){B.push(b);b=[];len=0}b.push(l);len+=l.length});if(b.length)B.push(b);
+  toast('文字起こしの誤字を確認しています…');if(cur===id)fixUI();
+  try{for(const bb of B){const prompt=`以下は${ctx}の音声認識の結果です（行頭の「数字|」は行番号）。音声認識の聞き間違い・変換の誤りだけを直してください。
+・同じ読みの別の漢字、人の名前・会社名・商品名・案件名の誤り、意味が通らない語を、前後の文脈と下の用語集から正しく直します。
+・言い回しを変える、要約する、言葉を足す・削る、句読点だけを直す、といったことはしないでください。自信がない所は直さないでください。
+・直した行だけを、次の形式のJSONで返してください：{"fix":[{"i":行番号,"x":"直したあとの発言の全文"}]}。直す所がなければ {"fix":[]} を返してください。
+${G.length?`--- 用語集（この表記が正しい） ---\n${G.join('、')}\n`:''}${caseList().length?`--- 案件名 ---\n${caseList().map(c=>c.n).join('、')}\n`:''}--- 音声認識の結果 ---
+${bb.join('\n')}`;
+      const r=await L.json(prompt,{max:8192});
+      for(const f of(Array.isArray(r&&r.fix)?r.fix:[])){const sg=segs[+f.i],x=String(f&&f.x||'').trim();if(!sg||!x||x===sg.x)continue;if(Math.abs(x.length-sg.x.length)>Math.max(8,sg.x.length*0.4))continue;fixes.push({sg,old:sg.x,x})}}}
+  catch(e){fixBusy=null;if(cur===id)fixUI();if(o.force)toast((e&&e.message)||'誤字を直せませんでした');return 0}
+  fixBusy=null;if(cur===id)fixUI();if(M[id]!==m)return 0;
+  const done=fixes.filter(f=>m.segs.includes(f.sg)&&f.sg.x===f.old);done.forEach(f=>{f.sg.x=f.x});
+  if(done.length){touch(id,0);if(cur===id&&document.body.dataset.view==='doc')renderDoc();toastUndo(`文字起こしの誤字を${done.length}か所直しました`,()=>{done.forEach(f=>{f.sg.x=f.old});touch(id,0);if(cur===id&&document.body.dataset.view==='doc')renderDoc()})}
+  else if(o.force)toast('直す所は見つかりませんでした');
+  return done.length}
+function fixUI(){const b=$('t-fix');if(b){b.disabled=!!fixBusy;b.textContent=fixBusy?'確認中…':'誤字を直す'}}
+async function postRec(id){await fixTypos(id,{silent:true});autoSum(id)}
 
 /* ---------- 話者の名前をAIで推測 ---------- */
 function textLLM(){if(SET.gkey)return makeGemini();if(AI&&!AI.manual)return AI;return null}
@@ -801,6 +879,7 @@ function openDoc(id){if(cur!==id){playKey=null;$('t-audio').innerHTML=''}cur=id;
   setTab(M[id].summary||innerWidth>900?'sum':'tr');
   go('doc');renderDoc()}
 function setTab(t){if(t==='tr'&&innerWidth>900)t='sum';document.body.dataset.tab=t;[...$('d-tabs').children].forEach(b=>b.classList.toggle('on',b.dataset.tab===t))}
+$('t-fix').onclick=()=>fixTypos(cur,{force:true});
 $('d-tabs').onclick=e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.tab)};
 window.addEventListener('resize',()=>{if(innerWidth>900&&document.body.dataset.tab==='tr')setTab('sum')});
 function renderDoc(){const m=M[cur];if(!m)return go('home');
@@ -808,7 +887,7 @@ function renderDoc(){const m=M[cur];if(!m)return go('home');
   renderMeta();
   if(document.activeElement!==$('d-memo'))$('d-memo').value=m.memo||'';
   renderSegs();renderSum();renderChat();if(playKey&&!(m.audio||[]).some(p=>p.k===playKey)){playKey=null}if(!$('d-audio')||!(m.audio||[]).some(p=>p.k===playKey))renderPlayer()}
-function renderMeta(){const m=M[cur];if(!m)return;$('d-meta').textContent=(m.kind==='call'?`通話 ・ ${m.contact||'相手未入力'} ・ ${fmtDay(m.created)}`:`${fmtDay(m.created)} ・ ${fmtDur(m.dur)} ・ ${m.speakers.map(s=>s.name).join('、')}`)+(m.sample?' ・ サンプル（編集すると保存されます）':'');$('d-cont').textContent=m.kind==='call'?'＋ 追記':'● 続きを録音'}
+function renderMeta(){const m=M[cur];if(!m)return;$('d-meta').textContent=(m.kind==='call'?`通話 ・ ${m.contact||'相手未入力'} ・ ${fmtDay(m.created)}`:`${fmtDay(m.created)} ・ ${fmtDur(m.dur)} ・ ${m.speakers.map(s=>s.name).join('、')}`)+(m.case?` ・ 案件：${m.case}`:'')+(m.sample?' ・ サンプル（編集すると保存されます）':'');$('d-cont').textContent=m.kind==='call'?'＋ 追記':'● 続きを録音'}
 function renderSegs(){const m=M[cur];const q=T.q.trim();
   let list=m.segs;if(T.star)list=list.filter(s=>s.star);if(q)list=list.filter(s=>s.x.toLowerCase().includes(q.toLowerCase())||spk(m,s.s).name.includes(q));
   $('t-star').classList.toggle('on',T.star);
@@ -844,9 +923,9 @@ function transcript(m,limit){let t=m.segs.map(s=>`${m.dur?`[${fmtT(s.t)}] `:''}$
 function renderSum(){const m=M[cur],p=$('p-sum');
   if(sumBusy===cur){p.innerHTML=`<div class="busy"><span class="spin"></span><span id="sum-prog">${AI&&AI.manual?'Claudeアプリでまとめています…（返事を貼り付けてください）':'AIが文字起こしを読んで要約しています…'}</span></div><div class="sumbar"><button type="button" id="sum-stop">中止</button></div>`;$('sum-stop').onclick=()=>sumCtl&&sumCtl.abort();return}
   const S=m.summary;
-  if(!S){p.innerHTML=`<div class="empty"><p>${m.segs.length?(m.kind==='call'?'通話の内容から、要約・約束したこと・ToDoをAIがまとめます。':'文字起こしから、概要・要点・決定事項・ToDoをAIがまとめます。'):'文字起こしがまだありません。録音するか、テキストを取り込むと要約できます。'}</p>${AI&&m.segs.length?`<button type="button" class="pri" id="sum-go">${m.kind==='call'?'AIでメモとToDoを作る':'AIで要約を作成'}</button>`:''}${!AI&&m.segs.length?'<p>AIでまとめるには、設定でAIの使い方を選んでください。</p><button type="button" class="pri" data-goset="1">設定を開く</button>':''}</div>`;const g=$('sum-go');if(g)g.onclick=summarize;return}
+  if(!S){p.innerHTML=`<div class="empty"><p>${m.segs.length?(m.kind==='call'?'通話の内容から、要約・約束したこと・タスクをAIがまとめます。':'文字起こしから、概要・要点・決定事項・タスクをAIがまとめます。'):'文字起こしがまだありません。録音するか、テキストを取り込むと要約できます。'}</p>${AI&&m.segs.length?`<button type="button" class="pri" id="sum-go">${m.kind==='call'?'AIでメモとタスクを作る':'AIで要約を作成'}</button>`:''}${!AI&&m.segs.length?'<p>AIでまとめるには、設定でAIの使い方を選んでください。</p><button type="button" class="pri" data-goset="1">設定を開く</button>':''}</div>`;const g=$('sum-go');if(g)g.onclick=summarize;return}
   const L=(a,f)=>a&&a.length?`<ul>${a.map(f).join('')}</ul>`:'<p class="none" style="padding:4px 0">なし</p>';
-  p.innerHTML=`<h4>概要</h4><p class="ov">${esc(S.overview)}</p><h4>要点</h4>${L(S.points,x=>`<li>${esc(x)}</li>`)}<h4>${m.kind==='call'?'合意したこと':'決定事項'}</h4>${L(S.decisions,x=>`<li>${esc(x)}</li>`)}<h4>ToDo</h4>${S.actions&&S.actions.length?S.actions.map((a,i)=>`<label class="act${a.x?' done':''}"><input type="checkbox" data-i="${i}" ${a.x?'checked':''}><span>${esc(a.t)}</span>${a.w||a.d||a.dd?`<small>${[a.w&&'担当：'+esc(a.w),(a.dd||a.d)&&'期限：'+esc(a.dd?fmtDD(a.dd):a.d)].filter(Boolean).join(' ・ ')}</small>`:''}</label>`).join(''):'<p class="none" style="padding:4px 0">なし</p>'}${S.keywords&&S.keywords.length?`<h4>キーワード</h4><div class="kw">${S.keywords.map(k=>`<button type="button" data-k="${esc(k)}">${esc(k)}</button>`).join('')}</div>`:''}
+  p.innerHTML=`<h4>概要</h4><p class="ov">${esc(S.overview)}</p><h4>要点</h4>${L(S.points,x=>`<li>${esc(x)}</li>`)}<h4>${m.kind==='call'?'合意したこと':'決定事項'}</h4>${L(S.decisions,x=>`<li>${esc(x)}</li>`)}<h4>タスク</h4>${S.actions&&S.actions.length?S.actions.map((a,i)=>`<label class="act${a.x?' done':''}"><input type="checkbox" data-i="${i}" ${a.x?'checked':''}><span>${prTag(a)}${esc(a.t)}</span><small>${[a.c?'案件：'+esc(a.c):(a.cs?'案件：未設定（候補「'+esc(a.cs)+'」）':'案件：未設定'),a.w&&'担当：'+esc(a.w),(a.dd||a.d)&&'期限：'+esc(a.dd?fmtDD(a.dd):a.d)].filter(Boolean).join(' ・ ')}</small></label>`).join(''):'<p class="none" style="padding:4px 0">なし</p>'}${S.keywords&&S.keywords.length?`<h4>キーワード</h4><div class="kw">${S.keywords.map(k=>`<button type="button" data-k="${esc(k)}">${esc(k)}</button>`).join('')}</div>`:''}
   <div class="sumbar"><button type="button" class="pri" id="sum-copy">議事録をコピー</button>${AI&&m.segs.length?'<button type="button" id="sum-re">再生成</button>':''}</div>`;
   p.querySelectorAll('.act input').forEach(c=>c.onchange=()=>{S.actions[+c.dataset.i].x=c.checked;nUpdate(S.actions[+c.dataset.i],{'完了':{checkbox:c.checked}});c.closest('.act').classList.toggle('done',c.checked);touch(cur)});
   p.querySelectorAll('.kw button').forEach(b=>b.onclick=()=>{T.q=b.dataset.k;$('t-q').value=T.q;setTab('tr');renderSegs();$('t-segs').scrollIntoView({block:'start'})});
@@ -855,15 +934,17 @@ function renderSum(){const m=M[cur],p=$('p-sum');
 }
 function autoSum(id){const m=M[id];if(!m||m.summary||!m.segs.length||SET.autosum===false)return;
   if(m.segs.map(x=>x.x).join('').length<15)return;
-  if(!AI||AI.manual){toast('設定で「AIの使い方」をGeminiにすると、自動で要約とToDoを作ります');return}
+  if(!AI||AI.manual){toast('設定で「AIの使い方」をGeminiにすると、自動で要約とタスクを作ります');return}
   summarize(id)}
 async function summarize(arg){const id=typeof arg==='string'?arg:cur,m=M[id];if(!AI||!m||!m.segs.length)return;if(sumBusy)return toast('別の要約を作成中です。終わるまでお待ちください');
   sumBusy=id;sumCtl=new AbortController();if(cur===id){setTab('sum');renderSum()}
   const bd=new Date(m.created),base=`${iso(bd)}（${'日月火水木金土'[bd.getDay()]}）`,call=m.kind==='call';
   const prompt=(call?`あなたは優秀な秘書です。以下は、ユーザー（自分）と${m.contact||'相手'}との電話の記録です。通話の文字起こし、または通話後にユーザーが口頭で話したメモのどちらかです。`:`あなたは優秀な議事録作成者です。以下は会議の文字起こしです（話者: 発言）。`)+`音声認識の誤変換は文脈から補正して読み取ってください。この${call?'通話':'会議'}の日付は ${base} です。
 次の形式のJSONだけを返してください。すべて日本語で書いてください。
-{"title":"${call?'相手と用件が分かる20字以内のタイトル（例：山田さん 見積の件）':'会議内容を表す20字以内のタイトル'}","overview":"全体の要約（2〜4文）","points":["話した内容の要点（2〜8項目、各1文）"],"decisions":["${call?'合意・約束したこと':'決まったこと'}"],"actions":[{"task":"やること（動詞で終える短い文）","owner":"${call?'ユーザーがやることは「自分」、相手がやることは相手の名前':'担当者（不明なら空文字）'}","due":"期限の言い方（不明なら空文字）","dueDate":"期限を日付に直せるなら YYYY-MM-DD、直せなければ空文字"}],"keywords":["重要なキーワード（2〜6個）"]}
-${call?'ユーザー自身がやるべきこと（折り返し連絡、資料送付、日程調整など）は漏れなく actions に入れてください。':''}該当しない項目は空配列にしてください。記録に無いことは書かないでください。
+{"title":"${call?'相手と用件が分かる20字以内のタイトル（例：山田さん 見積の件）':'会議内容を表す20字以内のタイトル'}","overview":"全体の要約（2〜4文）","points":["話した内容の要点（2〜8項目、各1文）"],"decisions":["${call?'合意・約束したこと':'決まったこと'}"],"case":"この${call?'通話':'会議'}の案件名（下の案件の一覧から一字一句同じに選ぶ。当てはまらなければ空文字）","newCase":"一覧にない案件の話なら、その案件名の案（なければ空文字）","actions":[{"task":"やること（動詞で終える短い文）","case":"このタスクの案件名（案件の一覧から一字一句同じに選ぶ。当てはまらなければ空文字）","priority":"重要度。高・中・低のどれか1文字","owner":"${call?'ユーザーがやることは「自分」、相手がやることは相手の名前':'担当者（不明なら空文字）'}","due":"期限の言い方（不明なら空文字）","dueDate":"期限を日付に直せるなら YYYY-MM-DD、直せなければ空文字"}],"keywords":["重要なキーワード（2〜6個）"]}
+${call?'ユーザー自身がやるべきこと（折り返し連絡、資料送付、日程調整など）は漏れなく actions に入れてください。':''}重要度の目安：高＝期限が3日以内、または受注・売上・お客様への約束やクレーム対応に直結するもの／中＝通常の仕事／低＝急がない・参考程度のもの。
+該当しない項目は空配列にしてください。記録に無いことは書かないでください。
+${caseList().length?`\n--- 案件の一覧（案件名はこの中からだけ選ぶ） ---\n${caseList().map(c=>'・'+c.n+((c.a||[]).length?'（呼び方：'+c.a.join('、')+'）':'')).join('\n')}\n`:'\n（案件の一覧はまだ登録されていません。case は空文字にし、案件名の案を newCase に書いてください）\n'}${(()=>{const g=glossary();return g.length?`\n--- 用語集（固有名詞はこの表記に合わせる） ---\n${g.slice(0,150).join('、')}\n`:''})()}
 ${m.memo?`\n--- メモ ---\n${m.memo.slice(0,4000)}\n`:''}
 --- 記録 ---
 ${transcript(m,60000)}`;
@@ -871,9 +952,10 @@ ${transcript(m,60000)}`;
     const r=await AI.json(prompt,{signal:sumCtl.signal,onText:({text})=>{const e=$('sum-prog');if(e)e.textContent=`要約を書いています…（${text.length}文字）`}});
     const arr=v=>Array.isArray(v)?v.map(x=>String(x??'')).filter(Boolean):[];
     if(!r||typeof r!=='object'||(!r.overview&&!arr(r.points).length&&!arr(r.decisions).length))throw{code:'empty_result'};
-    M[id].summary={overview:String(r.overview||''),points:arr(r.points),decisions:arr(r.decisions),actions:(Array.isArray(r.actions)?r.actions:[]).filter(a=>a&&a.task).map(a=>({t:String(a.task),w:String(a.owner||''),d:String(a.due||''),dd:/^\d{4}-\d{2}-\d{2}$/.test(String(a.dueDate||''))?String(a.dueDate):'',x:false})),keywords:arr(r.keywords).slice(0,10),at:Date.now()};
+    M[id].summary={overview:String(r.overview||''),points:arr(r.points),decisions:arr(r.decisions),actions:(Array.isArray(r.actions)?r.actions:[]).filter(a=>a&&a.task).map(a=>{const ac=String(a.case||'').trim();const c=ac?matchCase(ac):matchCase(r.case);const cs=c?'':(ac||String(r.newCase||r.case||'').trim()).slice(0,60);const o={t:String(a.task),w:String(a.owner||''),d:String(a.due||''),dd:/^\d{4}-\d{2}-\d{2}$/.test(String(a.dueDate||''))?String(a.dueDate):'',x:false,c,pr:PRI[String(a.priority||'').trim()]?String(a.priority).trim():'中'};if(cs)o.cs=cs;return o}),keywords:arr(r.keywords).slice(0,10),at:Date.now()};
+    {const mc=matchCase(r.case);if(mc)M[id].case=mc;else delete M[id].case}
     if(M[id].autoTitle&&r.title){M[id].title=String(r.title).slice(0,60);M[id].autoTitle=false}
-    touch(id,0);const nt=M[id].summary.actions.length;toast(nt?`まとめました。ToDo ${nt}件を追加しました`:'まとめました');if(nt)setTimeout(()=>syncNotion(),1200);
+    touch(id,0);const nt=M[id].summary.actions.length;toast(nt?`まとめました。タスク ${nt}件を追加しました`:'まとめました');if(nt)setTimeout(()=>syncNotion(),1200);
   }catch(e){const c=e&&e.code;if(c==='bad_key'){toast(e.message)}else if(c==='rate_limited'||c==='api'||c==='network'||c==='upstream_error')toast(e.message);else if(c==='empty_result')toast('要約を作れませんでした。文字起こしが短すぎる可能性があります');else if(c!=='cancelled')toast('要約できませんでした。もう一度お試しください')}
   sumBusy=null;if(cur===id&&document.body.dataset.view==='doc')renderDoc();
 }
@@ -905,7 +987,7 @@ ${transcript(m,60000)||'（文字起こしなし）'}`;
 
 /* ---------- 書き出し ---------- */
 function minutesMD(m){const S=m.summary,L=[`# ${m.title}`,'',`- 日時：${fmtDay(m.created)}`,...(m.kind==='call'?[`- 相手：${m.contact||''}`]:[`- 長さ：${fmtDur(m.dur)}`,`- 参加者：${m.speakers.map(s=>s.name).join('、')}`])];
-  if(S){L.push('','## 概要',S.overview);if(S.points.length)L.push('','## 要点',...S.points.map(x=>'- '+x));if(S.decisions.length)L.push('','## 決定事項',...S.decisions.map(x=>'- '+x));if(S.actions.length)L.push('','## ToDo',...S.actions.map(a=>`- [${a.x?'x':' '}] ${a.t}${a.w||a.d||a.dd?`（${[a.w&&'担当：'+a.w,(a.dd||a.d)&&'期限：'+(a.dd||a.d)].filter(Boolean).join(' / ')}）`:''}`))}
+  if(S){L.push('','## 概要',S.overview);if(S.points.length)L.push('','## 要点',...S.points.map(x=>'- '+x));if(S.decisions.length)L.push('','## 決定事項',...S.decisions.map(x=>'- '+x));if(S.actions.length)L.push('','## タスク',...S.actions.map(a=>`- [${a.x?'x':' '}] 【${prOf(a)}】${a.t}（${[a.c?'案件：'+a.c:'',a.w&&'担当：'+a.w,(a.dd||a.d)&&'期限：'+(a.dd||a.d)].filter(Boolean).join(' / ')||'期限なし'}）`))}
   const st=m.segs.filter(s=>s.star);if(st.length)L.push('','## ★重要な発言',...st.map(s=>`- [${fmtT(s.t)}] ${spk(m,s.s).name}：${s.x}`));
   if(m.memo)L.push('','## メモ',m.memo);return L.join('\n')}
 const trText=m=>m.segs.map(s=>`${m.dur?`[${fmtT(s.t)}] `:''}${spk(m,s.s).name}：${s.x}`).join('\n');
@@ -942,7 +1024,7 @@ async function importAudio(f,title){closeDlg();const m=newMeeting();m.title=titl
   M[m.id]=m;touch(m.id,0);openDoc(m.id);setTab('tr');
   if(SET.gkey)transcribeAudio(m.id,{auto:true});else toast('音声を保存しました。文字起こしには設定でGeminiのキーを入れてください')}
 function importDialog(){if(mode==='loading')return toast('読み込み中です。少しお待ちください');
-  dialog(`<h3>取り込む</h3><p style="margin:0;color:var(--mut);font-size:14px"><b>音声ファイル</b>（ボイスメモの .m4a、.mp3、.wav など）を選ぶと、Geminiが文字起こしして要約・ToDoまで作ります。<br>文字起こしのテキスト（.txt / .srt / .vtt）や会議メモも取り込めます。</p><label>会議名<input id="im-t" placeholder="例：営業定例"></label><label>ファイルを選ぶ<input id="im-f" type="file" accept="audio/*,.m4a,.mp3,.wav,.aac,.ogg,.flac,.webm,.txt,.srt,.vtt,.md,text/plain"></label><label>または貼り付け<textarea id="im-x" placeholder="田中: それでは始めます&#10;佐藤: よろしくお願いします"></textarea></label><div class="row"><button type="button" data-close>キャンセル</button><button type="button" class="pri" id="im-go">取り込む</button></div>`);
+  dialog(`<h3>取り込む</h3><p style="margin:0;color:var(--mut);font-size:14px"><b>音声ファイル</b>（ボイスメモの .m4a、.mp3、.wav など）を選ぶと、Geminiが文字起こしして要約・タスクまで作ります。<br>文字起こしのテキスト（.txt / .srt / .vtt）や会議メモも取り込めます。</p><label>会議名<input id="im-t" placeholder="例：営業定例"></label><label>ファイルを選ぶ<input id="im-f" type="file" accept="audio/*,.m4a,.mp3,.wav,.aac,.ogg,.flac,.webm,.txt,.srt,.vtt,.md,text/plain"></label><label>または貼り付け<textarea id="im-x" placeholder="田中: それでは始めます&#10;佐藤: よろしくお願いします"></textarea></label><div class="row"><button type="button" data-close>キャンセル</button><button type="button" class="pri" id="im-go">取り込む</button></div>`);
   $('im-f').onchange=async()=>{const f=$('im-f').files[0];if(!f)return;if(isAudio(f)){importAudio(f,$('im-t').value.trim());return}$('im-x').value=await f.text();if(!$('im-t').value)$('im-t').value=f.name.replace(/\.[^.]+$/,'')};
   $('im-go').onclick=()=>{const t=$('im-x').value;if(!t.trim())return toast('テキストを入力してください');const p=parseImport(t);if(!p.segs.length)return toast('取り込める発言がありませんでした');
     const m=newMeeting();Object.assign(m,p);if($('im-t').value.trim()){m.title=$('im-t').value.trim();m.autoTitle=false}M[m.id]=m;touch(m.id,0);closeDlg();openDoc(m.id);toast(`${p.segs.length}件の発言を取り込みました`);if(m.segs.length>=2)autoSum(m.id)}}
@@ -971,7 +1053,7 @@ if(C){
 }
 
 /* ---------- 設定画面 ---------- */
-function openSet(){openNotionSet();openSyncSet();$('s-prov').value=SET.prov;provUI();$('s-key').type='password';$('s-show').textContent='表示';$('s-audio').checked=!!SET.audio;$('s-autosum').checked=SET.autosum!==false;$('s-me').value=SET.me||'';$('s-res').textContent='';
+function openSet(){openNotionSet();openSyncSet();$('s-prov').value=SET.prov;provUI();$('s-key').type='password';$('s-show').textContent='表示';$('s-audio').checked=!!SET.audio;$('s-autosum').checked=SET.autosum!==false;$('s-fix').checked=SET.fix!==false;$('s-me').value=SET.me||'';$('s-res').textContent='';
   $('s-sr').textContent=dict?'このブラウザでは話しながら自動で文字起こしできます。':'このブラウザでは自動の文字起こしが使えません。録音中はキーボードのマイクで入力できます（Safariで開くと使える場合があります）。';
   go('set');if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{$('s-usage').textContent=`記録はこの端末の中だけに保存されます（使用量 約${Math.max(1,Math.round((e.usage||0)/1048576))}MB）。機種変更や念のための保存には、バックアップを書き出してください（音声は含まれません）。`}).catch(()=>{})}
 
@@ -989,6 +1071,8 @@ $('s-back').onclick=()=>go('home');
 $('s-show').onclick=()=>{const k=$('s-key');k.type=k.type==='password'?'text':'password';$('s-show').textContent=k.type==='password'?'表示':'隠す'};
 $('s-model').onchange=()=>{if(SET.prov==='gemini')SET.gmodel=$('s-model').value;else SET.model=$('s-model').value;saveSet();AI=makeAI()};
 $('s-audio').onchange=()=>{SET.audio=$('s-audio').checked;saveSet()};
+$('s-fix').onchange=()=>{SET.fix=$('s-fix').checked;saveSet()};
+$('s-ms').onclick=openMaster;
 $('s-autosum').onchange=()=>{SET.autosum=$('s-autosum').checked;saveSet()};
 $('s-txmode').onchange=()=>{SET.txmode=$('s-txmode').value;saveSet()};
 $('s-gkey2').onchange=()=>{SET.gkey=$('s-gkey2').value.trim();saveSet();if(SET.prov==='gemini')AI=makeAI();toast('保存しました')};
@@ -1000,7 +1084,7 @@ $('s-imp').onclick=()=>$('s-impf').click();
 $('s-impf').onchange=async()=>{const f=$('s-impf').files[0];$('s-impf').value='';if(!f)return;try{const j=JSON.parse(await f.text());const list=Array.isArray(j)?j:j.recs;if(!Array.isArray(list))throw 0;let n=0;
   for(const o of list){if(!o||!o.id)continue;if(!M[o.id]||(o.upd||0)>(M[o.id].upd||0)){M[o.id]=o;await col.doc(o.id).set(clean(o));n++}}
   for(const k of Object.keys(M))if(M[k].sample)delete M[k];toast(`${n}件の記録を読み込みました`)}catch(e){toast('バックアップのファイルを読み込めませんでした')}};
-$('s-wipe').onclick=()=>dialog(`<h3>すべて削除しますか？</h3><p>この端末のすべての記録・ToDo・音声を削除します。元に戻せません。（同期をオンにしている場合、記録は次の同期でGitHubから戻ります）必要ならバックアップを書き出してから削除してください。</p><div class="row"><button type="button" data-close>キャンセル</button><button type="button" class="dang" id="wx">すべて削除</button></div>`,()=>{$('wx').onclick=async()=>{closeDlg();GST.shas={};GST.upd={};GST.del={};saveGST();try{await tx('recs','readwrite',s=>s.clear());await tx('audio','readwrite',s=>s.clear())}catch(e){}M={};const x=sample(),c=sampleCall();M[x.id]=x;M[c.id]=c;go('home');toast('削除しました')}});
+$('s-wipe').onclick=()=>dialog(`<h3>すべて削除しますか？</h3><p>この端末のすべての記録・タスク・音声を削除します。元に戻せません。（同期をオンにしている場合、記録は次の同期でGitHubから戻ります）必要ならバックアップを書き出してから削除してください。</p><div class="row"><button type="button" data-close>キャンセル</button><button type="button" class="dang" id="wx">すべて削除</button></div>`,()=>{$('wx').onclick=async()=>{closeDlg();GST.shas={};GST.upd={};GST.del={};saveGST();try{await tx('recs','readwrite',s=>s.clear());await tx('audio','readwrite',s=>s.clear())}catch(e){}M={};const x=sample(),c=sampleCall();M[x.id]=x;M[c.id]=c;go('home');toast('削除しました')}});
 document.addEventListener('click',e=>{if(e.target.closest('[data-goset]'))openSet()});
 $('cl-paste').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(!t)return toast('クリップボードが空です');const x=$('cl-tx');x.value=x.value?x.value+'\n'+t:t;draft();toast('貼り付けました')}catch(e){toast('貼り付けできませんでした。入力欄を長押しして「ペースト」してください')}};
 
@@ -1036,13 +1120,13 @@ $('n-cpsec').onclick=()=>{if(!$('n-sec').value)return toast('先に合言葉を�
 $('n-copy').onclick=()=>copyText(NOTION_GS,'中継スクリプトをコピーしました');
 $('n-test').onclick=async()=>{SET.nurl=$('n-url').value.trim();SET.nsec=$('n-sec').value.trim();saveSet();const r=$('n-res');r.className='';r.textContent='確認中…';
   try{const j=await nCall({op:'ping'});r.className='ok';r.textContent=`つながりました（${j.title||'営業タスク'}）`}catch(e){r.className='ng';r.textContent=e.message}};
-$('n-now').onclick=async()=>{const r=$('n-res');r.className='';r.textContent='送信中…';const x=await syncNotion({force:true});if(!x)return;r.className=x.err?'ng':'ok';r.textContent=x.err?x.err:(x.n?`${x.n}件送りました`:'送るToDoはありませんでした')};
+$('n-now').onclick=async()=>{const r=$('n-res');r.className='';r.textContent='送信中…';const x=await syncNotion({force:true});if(!x)return;r.className=x.err?'ng':'ok';r.textContent=x.err?x.err:(x.n?`${x.n}件送りました`:'送るタスクはありませんでした')};
 $('n-on').onchange=()=>{const on=$('n-on').checked;if(!on){SET.non=false;saveSet();return}
   if(!SET.nurl){$('n-on').checked=false;return toast('先に連携用URLを入れて、接続テストをしてください')}
   const pend=allTodos().filter(x=>!x.m.sample&&nEligible(x.a));
   const go=(sendOld)=>{if(!sendOld){for(const x of pend){x.a.nskip=1;touch(x.m.id,300)}}SET.non=true;saveSet();syncNotion()};
   if(!pend.length)return go(true);
-  dialog(`<h3>今あるToDoも送りますか？</h3><p>まだNotionに送っていない未完了のToDoが${pend.length}件あります。</p><div class="row"><button type="button" id="ns-n">これからの分だけ</button><button type="button" class="pri" id="ns-y">${pend.length}件も送る</button></div>`,()=>{$('ns-n').onclick=()=>{closeDlg();go(false)};$('ns-y').onclick=()=>{closeDlg();go(true)}})};
+  dialog(`<h3>今あるタスクも送りますか？</h3><p>まだNotionに送っていない未完了のタスクが${pend.length}件あります。</p><div class="row"><button type="button" id="ns-n">これからの分だけ</button><button type="button" class="pri" id="ns-y">${pend.length}件も送る</button></div>`,()=>{$('ns-n').onclick=()=>{closeDlg();go(false)};$('ns-y').onclick=()=>{closeDlg();go(true)}})};
 window.addEventListener('online',()=>syncNotion());
 
 
