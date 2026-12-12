@@ -382,7 +382,7 @@ mark{background:var(--hl);color:inherit;border-radius:3px}
 <div class="row"><button type="button" id="s-exp">バックアップを書き出す</button><button type="button" id="s-imp">バックアップを読み込む</button><input type="file" id="s-impf" accept=".json,application/json" hidden></div>
 <div class="row"><button type="button" class="dang" id="s-wipe">すべてのデータを削除</button></div>
 </div>
-<p style="font-size:12px;color:var(--mut);text-align:center;margin-top:18px">議事録AI v3.6</p>
+<p style="font-size:12px;color:var(--mut);text-align:center;margin-top:18px">議事録AI v3.7</p>
 </div></section>
 
 <style>
@@ -591,7 +591,8 @@ function openMaster(){const x=master();
 function inbox(){if(!M._inbox)M._inbox={id:'_inbox',kind:'inbox',title:'タスク',created:0,dur:0,speakers:[],segs:[],memo:'',summary:{overview:'',points:[],decisions:[],actions:[],keywords:[]},upd:0};return M._inbox}
 function allTodos(){const out=[];for(const m of Object.values(M))(m.summary?.actions||[]).forEach((a,i)=>out.push({m,a,i}));return out}
 const mine=a=>!a.w||mineRe().test(a.w.trim());
-const PRI={高:3,中:2,低:1};const prOf=a=>PRI[a.pr]?a.pr:'中';
+const PRI={高:3,中:2,低:1};
+const adOf=(a,m)=>a.ad||(m&&m.kind!=='inbox'?m.created:0)||0;const adTxt=(a,m)=>{const t=adOf(a,m);if(!t)return'';const d=new Date(t);return`追加：${d.getMonth()+1}/${d.getDate()}（${'日月火水木金土'[d.getDay()]}）`};const prOf=a=>PRI[a.pr]?a.pr:'中';
 const prTag=(a,btn)=>btn?`<button type="button" class="pr p${PRI[prOf(a)]}" data-pr="1" title="タップで重要度を変更" aria-label="重要度 ${prOf(a)}">${prOf(a)}</button>`:`<span class="pr p${PRI[prOf(a)]}">${prOf(a)}</span>`;
 function renderTodo(){const t=todayISO();
   $('td-c').innerHTML=caseOpts($('td-c').value);
@@ -600,10 +601,10 @@ function renderTodo(){const t=todayISO();
   let L=allTodos();if(tdf==='mine')L=L.filter(x=>mine(x.a));if(tdf==='hi')L=L.filter(x=>prOf(x.a)==='高');if(tdfc!=='*')L=L.filter(x=>(x.a.c||'')===tdfc);
   const G=[['od','期限切れ',x=>!x.a.x&&x.a.dd&&x.a.dd<t],['td','今日',x=>!x.a.x&&x.a.dd===t],['up','これから',x=>!x.a.x&&x.a.dd&&x.a.dd>t],['nd','期限なし',x=>!x.a.x&&!x.a.dd],['dn','完了',x=>x.a.x]];
   const row=x=>{const{m,a,i}=x,ib=m.kind==='inbox',od=!a.x&&a.dd&&a.dd<t;
-    return`<div class="td${a.x?' done':''}" data-r="${esc(m.id)}" data-i="${i}"><input type="checkbox" ${a.x?'checked':''} aria-label="完了"><div><span class="tdt">${prTag(a,true)}${esc(a.t)}</span><small><select class="tdc${a.c?'':' no'}" aria-label="案件">${caseOpts(a.c||'')}</select>${!a.c&&a.cs?`<button type="button" class="cs" data-addc="1">＋「${esc(a.cs)}」を案件に登録</button>`:''}${a.w&&!mine(a)?`<span>担当：${esc(a.w)}</span>`:''}${a.d&&!a.dd?`<span>${esc(a.d)}</span>`:''}${ib?'':`<button type="button" data-open="1">${m.kind==='call'?'通話':'会議'}：${esc(m.title)}</button>`}${NOTION_ON&&a.nurl&&/^https:\/\//.test(a.nurl)?`<a href="${esc(a.nurl)}" target="_blank" rel="noopener" style="font-size:12px;color:var(--teal);font-weight:700">Notion ✓</a>`:(NOTION_ON&&a.nerr&&SET.non?'<span style="color:var(--rec)">Notion未送信</span>':'')}</small></div><div class="rt"><input type="date" class="tdd${od?' od':''}" value="${esc(a.dd||'')}" aria-label="期限">${ib?'<button type="button" class="ib" data-del="1" aria-label="削除">×</button>':''}</div></div>`};
+    return`<div class="td${a.x?' done':''}" data-r="${esc(m.id)}" data-i="${i}"><input type="checkbox" ${a.x?'checked':''} aria-label="完了"><div><span class="tdt">${prTag(a,true)}${esc(a.t)}</span><small><select class="tdc${a.c?'':' no'}" aria-label="案件">${caseOpts(a.c||'')}</select>${!a.c&&a.cs?`<button type="button" class="cs" data-addc="1">＋「${esc(a.cs)}」を案件に登録</button>`:''}${a.w&&!mine(a)?`<span>担当：${esc(a.w)}</span>`:''}${a.d&&!a.dd?`<span>${esc(a.d)}</span>`:''}${adOf(a,m)?`<span>${adTxt(a,m)}</span>`:''}${ib?'':`<button type="button" data-open="1">${m.kind==='call'?'通話':'会議'}：${esc(m.title)}</button>`}${NOTION_ON&&a.nurl&&/^https:\/\//.test(a.nurl)?`<a href="${esc(a.nurl)}" target="_blank" rel="noopener" style="font-size:12px;color:var(--teal);font-weight:700">Notion ✓</a>`:(NOTION_ON&&a.nerr&&SET.non?'<span style="color:var(--rec)">Notion未送信</span>':'')}</small></div><div class="rt"><input type="date" class="tdd${od?' od':''}" value="${esc(a.dd||'')}" aria-label="期限">${ib?'<button type="button" class="ib" data-del="1" aria-label="削除">×</button>':''}</div></div>`};
   const key=TS.k||'due',desc=TS.o?TS.o==='desc':key==='pr'||key==='new';
   const q=normQ(tdq);if(q)L=L.filter(x=>normQ([x.a.t,x.a.c,x.a.cs,x.a.w,x.a.d,x.a.dd,prOf(x.a),x.m.title,x.m.contact].join(' ')).includes(q));
-  const byDue=(a,b)=>(a.a.dd||'9999').localeCompare(b.a.dd||'9999'),byPr=(a,b)=>PRI[prOf(a.a)]-PRI[prOf(b.a)],byNew=(a,b)=>(a.m.created||0)-(b.m.created||0)||b.i-a.i,byCase=(a,b)=>(a.a.c||'').localeCompare(b.a.c||'','ja');
+  const byDue=(a,b)=>(a.a.dd||'9999').localeCompare(b.a.dd||'9999'),byPr=(a,b)=>PRI[prOf(a.a)]-PRI[prOf(b.a)],byNew=(a,b)=>adOf(a.a,a.m)-adOf(b.a,b.m)||b.i-a.i,byCase=(a,b)=>(a.a.c||'').localeCompare(b.a.c||'','ja');
   const dir=f=>desc?(a,b)=>-f(a,b):f;
   let groups;const open=L.filter(x=>!x.a.x),done=L.filter(x=>x.a.x);
   if(key==='due'){groups=G.filter(g=>g[0]!=='dn').map(([k,label,f])=>[k,label,open.filter(f)]);if(desc){const top=groups.slice(0,3).reverse();groups=[...top,...groups.slice(3)]}
@@ -628,7 +629,7 @@ function addCaseFromTask(nm){nm=String(nm||'').trim();if(!nm)return;const x=mast
   for(const{m,a}of allTodos())if(!a.c&&a.cs&&(normC(a.cs)===normC(nm)||matchCase(a.cs)===c)){a.c=c;delete a.cs;touch(m.id,300)}
   renderHome();toast(`「${c}」を案件に登録しました`)}
 $('tdchips').onclick=e=>{const b=e.target.closest('button');if(!b)return;tdf=b.dataset.t;[...$('tdchips').children].forEach(x=>x.classList.toggle('on',x===b));renderTodo()};
-$('td-form').onsubmit=e=>{e.preventDefault();const v=$('td-in').value.trim();if(!v)return;const ib=inbox();ib.summary.actions.unshift({t:v,w:'自分',d:'',dd:$('td-d').value||'',x:false,c:$('td-c').value||'',pr:$('td-p').value||'中'});$('td-p').value='中';$('td-in').value='';$('td-d').value='';touch(ib.id,300);renderHome();syncNotion()};
+$('td-form').onsubmit=e=>{e.preventDefault();const v=$('td-in').value.trim();if(!v)return;const ib=inbox();ib.summary.actions.unshift({t:v,w:'自分',d:'',dd:$('td-d').value||'',x:false,c:$('td-c').value||'',pr:$('td-p').value||'中',ad:Date.now()});$('td-p').value='中';$('td-in').value='';$('td-d').value='';touch(ib.id,300);renderHome();syncNotion()};
 $('td-list').addEventListener('change',e=>{const r=e.target.closest('.td');if(!r)return;const m=M[r.dataset.r];const a=m&&m.summary.actions[+r.dataset.i];if(!a)return;
   if(e.target.type==='checkbox'){a.x=e.target.checked;r.classList.toggle('done',a.x);touch(m.id);nUpdate(a,{'完了':{checkbox:a.x}});setTimeout(renderHome,350);if(a.x)toast('完了にしました')}
   else if(e.target.classList.contains('tdd')){a.dd=e.target.value;touch(m.id);nUpdate(a,{'期限':{date:a.dd?{start:a.dd}:null}});renderHome()}
@@ -957,7 +958,7 @@ function renderSum(){const m=M[cur],p=$('p-sum');
   const S=m.summary;
   if(!S){p.innerHTML=`<div class="empty"><p>${m.segs.length?(m.kind==='call'?'通話の内容から、要約・約束したこと・タスクをAIがまとめます。':'文字起こしから、概要・要点・決定事項・タスクをAIがまとめます。'):'文字起こしがまだありません。録音するか、テキストを取り込むと要約できます。'}</p>${AI&&m.segs.length?`<button type="button" class="pri" id="sum-go">${m.kind==='call'?'AIでメモとタスクを作る':'AIで要約を作成'}</button>`:''}${!AI&&m.segs.length?'<p>AIでまとめるには、設定でAIの使い方を選んでください。</p><button type="button" class="pri" data-goset="1">設定を開く</button>':''}</div>`;const g=$('sum-go');if(g)g.onclick=summarize;return}
   const L=(a,f)=>a&&a.length?`<ul>${a.map(f).join('')}</ul>`:'<p class="none" style="padding:4px 0">なし</p>';
-  p.innerHTML=`<h4>概要</h4><p class="ov">${esc(S.overview)}</p><h4>要点</h4>${L(S.points,x=>`<li>${esc(x)}</li>`)}<h4>${m.kind==='call'?'合意したこと':'決定事項'}</h4>${L(S.decisions,x=>`<li>${esc(x)}</li>`)}<h4>タスク</h4>${S.actions&&S.actions.length?S.actions.map((a,i)=>`<label class="act${a.x?' done':''}"><input type="checkbox" data-i="${i}" ${a.x?'checked':''}><span>${prTag(a)}${esc(a.t)}</span><small>${[a.c?'案件：'+esc(a.c):(a.cs?'案件：未設定（候補「'+esc(a.cs)+'」）':'案件：未設定'),a.w&&'担当：'+esc(a.w),(a.dd||a.d)&&'期限：'+esc(a.dd?fmtDD(a.dd):a.d)].filter(Boolean).join(' ・ ')}</small></label>`).join(''):'<p class="none" style="padding:4px 0">なし</p>'}${S.keywords&&S.keywords.length?`<h4>キーワード</h4><div class="kw">${S.keywords.map(k=>`<button type="button" data-k="${esc(k)}">${esc(k)}</button>`).join('')}</div>`:''}
+  p.innerHTML=`<h4>概要</h4><p class="ov">${esc(S.overview)}</p><h4>要点</h4>${L(S.points,x=>`<li>${esc(x)}</li>`)}<h4>${m.kind==='call'?'合意したこと':'決定事項'}</h4>${L(S.decisions,x=>`<li>${esc(x)}</li>`)}<h4>タスク</h4>${S.actions&&S.actions.length?S.actions.map((a,i)=>`<label class="act${a.x?' done':''}"><input type="checkbox" data-i="${i}" ${a.x?'checked':''}><span>${prTag(a)}${esc(a.t)}</span><small>${[a.c?'案件：'+esc(a.c):(a.cs?'案件：未設定（候補「'+esc(a.cs)+'」）':'案件：未設定'),a.w&&'担当：'+esc(a.w),(a.dd||a.d)&&'期限：'+esc(a.dd?fmtDD(a.dd):a.d),adTxt(a,m)].filter(Boolean).join(' ・ ')}</small></label>`).join(''):'<p class="none" style="padding:4px 0">なし</p>'}${S.keywords&&S.keywords.length?`<h4>キーワード</h4><div class="kw">${S.keywords.map(k=>`<button type="button" data-k="${esc(k)}">${esc(k)}</button>`).join('')}</div>`:''}
   <div class="sumbar"><button type="button" class="pri" id="sum-copy">議事録をコピー</button>${AI&&m.segs.length?'<button type="button" id="sum-re">再生成</button>':''}</div>`;
   p.querySelectorAll('.act input').forEach(c=>c.onchange=()=>{S.actions[+c.dataset.i].x=c.checked;nUpdate(S.actions[+c.dataset.i],{'完了':{checkbox:c.checked}});c.closest('.act').classList.toggle('done',c.checked);touch(cur)});
   p.querySelectorAll('.kw button').forEach(b=>b.onclick=()=>{T.q=b.dataset.k;$('t-q').value=T.q;setTab('tr');renderSegs();$('t-segs').scrollIntoView({block:'start'})});
@@ -984,7 +985,7 @@ ${transcript(m,60000)}`;
     const r=await AI.json(prompt,{signal:sumCtl.signal,onText:({text})=>{const e=$('sum-prog');if(e)e.textContent=`要約を書いています…（${text.length}文字）`}});
     const arr=v=>Array.isArray(v)?v.map(x=>String(x??'')).filter(Boolean):[];
     if(!r||typeof r!=='object'||(!r.overview&&!arr(r.points).length&&!arr(r.decisions).length))throw{code:'empty_result'};
-    M[id].summary={overview:String(r.overview||''),points:arr(r.points),decisions:arr(r.decisions),actions:(Array.isArray(r.actions)?r.actions:[]).filter(a=>a&&a.task).map(a=>{const ac=String(a.case||'').trim();const c=ac?matchCase(ac):matchCase(r.case);const cs=c?'':(ac||String(r.newCase||r.case||'').trim()).slice(0,60);const o={t:String(a.task),w:String(a.owner||''),d:String(a.due||''),dd:/^\d{4}-\d{2}-\d{2}$/.test(String(a.dueDate||''))?String(a.dueDate):'',x:false,c,pr:PRI[String(a.priority||'').trim()]?String(a.priority).trim():'中'};if(cs)o.cs=cs;return o}),keywords:arr(r.keywords).slice(0,10),at:Date.now()};
+    M[id].summary={overview:String(r.overview||''),points:arr(r.points),decisions:arr(r.decisions),actions:(Array.isArray(r.actions)?r.actions:[]).filter(a=>a&&a.task).map(a=>{const ac=String(a.case||'').trim();const c=ac?matchCase(ac):matchCase(r.case);const cs=c?'':(ac||String(r.newCase||r.case||'').trim()).slice(0,60);const o={t:String(a.task),w:String(a.owner||''),d:String(a.due||''),dd:/^\d{4}-\d{2}-\d{2}$/.test(String(a.dueDate||''))?String(a.dueDate):'',x:false,ad:Date.now(),c,pr:PRI[String(a.priority||'').trim()]?String(a.priority).trim():'中'};if(cs)o.cs=cs;return o}),keywords:arr(r.keywords).slice(0,10),at:Date.now()};
     if(call&&!M[id].contact&&r.contact)M[id].contact=String(r.contact).trim().slice(0,60);
     {const mc=matchCase(r.case);if(mc)M[id].case=mc;else delete M[id].case}
     if(M[id].autoTitle&&r.title){M[id].title=String(r.title).slice(0,60);M[id].autoTitle=false}
