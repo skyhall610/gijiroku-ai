@@ -83,6 +83,8 @@ input,textarea{font-size:16px;border:1px solid var(--line);border-radius:10px;ba
 .none{color:var(--mut);padding:30px 4px}
 .tdadd{display:grid;grid-template-columns:minmax(0,1fr) 190px 130px 200px auto;gap:8px;margin-top:14px}
 .tdtool{display:flex;gap:8px;margin-top:10px;align-items:center}
+.tdsort{display:grid;grid-template-columns:minmax(0,1fr) 150px auto;gap:8px;margin-top:10px}.tdsort select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);padding:0 10px;font:inherit;font-size:15px}.tdsort button{white-space:nowrap;font-size:14px}
+.tdg.cg span:first-child{color:var(--ink)}
 .tdadd select,.tdtool select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);padding:0 10px;font:inherit;font-size:15px;min-width:0}.tdtool select{flex:1;max-width:340px}.tdtool button{white-space:nowrap}
 .pr{display:inline-grid;place-items:center;min-width:26px;min-height:22px;padding:0 6px;margin-right:6px;border-radius:6px;font-size:12px;font-weight:800;border:0;vertical-align:1px;line-height:1.6}
 .pr.p3{background:var(--rec);color:#fff}.pr.p2{background:#f3d9a8;color:#6b4300}.pr.p1{background:var(--soft);color:var(--mut)}
@@ -116,6 +118,7 @@ body[data-view=home] #v-home .wrap{padding-bottom:calc(96px + env(safe-area-inse
 .htabs .recfab .rf svg{display:block;width:30px;height:30px}
 .htabs .recfab:active .rf{transform:scale(.94)}
 .sp-o{display:inline}.pc-o{display:none}
+.tdsort{grid-template-columns:minmax(0,1fr) auto}.tdsort #td-q{grid-column:1/-1}
 .tdadd{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}body[data-view=home] #toast{bottom:calc(104px + env(safe-area-inset-bottom))}.tdadd #td-in{grid-column:1/-1}.tdtool select{max-width:none}
 .td{grid-template-columns:30px minmax(0,1fr)}.td .rt{grid-column:2;flex-direction:row;align-items:center}
 }
@@ -134,6 +137,7 @@ body[data-view=home] #v-home .wrap{padding-bottom:calc(96px + env(safe-area-inse
 </div>
 <div id="h-todo" hidden>
 <form id="td-form" class="tdadd"><input id="td-in" placeholder="タスクを追加" aria-label="タスクを追加" enterkeyhint="done"><select id="td-c" aria-label="案件"></select><select id="td-p" aria-label="重要度"><option value="高">重要度 高</option><option value="中" selected>重要度 中</option><option value="低">重要度 低</option></select><label class="tdl"><span>期限</span><input id="td-d" type="date" aria-label="期限"></label><button class="pri" type="submit">追加</button></form>
+<div class="tdsort"><input id="td-q" type="search" placeholder="タスクを検索（内容・案件・相手など）" aria-label="タスクを検索"><select id="td-s" aria-label="並び替え"><option value="due">期限順</option><option value="pr">重要度順</option><option value="case">案件名順</option><option value="new">登録順</option></select><button type="button" id="td-o" aria-label="昇順・降順の切り替え"></button></div>
 <div class="tdtool"><select id="td-fc" aria-label="案件で絞り込み"></select><button type="button" id="td-ms">案件・用語の登録</button></div>
 <div class="chips" id="tdchips"><button type="button" data-t="all" class="on">すべて</button><button type="button" data-t="mine">自分の</button><button type="button" data-t="hi">重要度 高</button></div>
 <div id="td-list"></div>
@@ -378,7 +382,7 @@ mark{background:var(--hl);color:inherit;border-radius:3px}
 <div class="row"><button type="button" id="s-exp">バックアップを書き出す</button><button type="button" id="s-imp">バックアップを読み込む</button><input type="file" id="s-impf" accept=".json,application/json" hidden></div>
 <div class="row"><button type="button" class="dang" id="s-wipe">すべてのデータを削除</button></div>
 </div>
-<p style="font-size:12px;color:var(--mut);text-align:center;margin-top:18px">議事録AI v3.5</p>
+<p style="font-size:12px;color:var(--mut);text-align:center;margin-top:18px">議事録AI v3.6</p>
 </div></section>
 
 <style>
@@ -490,7 +494,7 @@ const DLA={async save({filename,data,type}){const blob=data instanceof Blob?data
   try{const f=new File([blob],filename,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==='AbortError')throw{code:'cancelled'}}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}};
 
-let M={},cur=null,mode='loading',col=COLX,hf='all',htab='list',tdf='all',tdfc='*',loaded=false,AI=null,DL=null,dict=null;
+let M={},cur=null,mode='loading',col=COLX,hf='all',htab='list',tdf='all',tdfc='*',tdq='',TS=(()=>{try{return JSON.parse(localStorage.getItem('gijiroku.tdsort'))||{}}catch(e){return{}}})(),loaded=false,AI=null,DL=null,dict=null;
 const tm={},busy={},again={},chats={};
 const setSt=t=>{$('st').textContent=t};
 let toastT;const toast=t=>{const e=$('toast');e.textContent=t;e.style.pointerEvents='none';e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2200)};
@@ -597,10 +601,28 @@ function renderTodo(){const t=todayISO();
   const G=[['od','期限切れ',x=>!x.a.x&&x.a.dd&&x.a.dd<t],['td','今日',x=>!x.a.x&&x.a.dd===t],['up','これから',x=>!x.a.x&&x.a.dd&&x.a.dd>t],['nd','期限なし',x=>!x.a.x&&!x.a.dd],['dn','完了',x=>x.a.x]];
   const row=x=>{const{m,a,i}=x,ib=m.kind==='inbox',od=!a.x&&a.dd&&a.dd<t;
     return`<div class="td${a.x?' done':''}" data-r="${esc(m.id)}" data-i="${i}"><input type="checkbox" ${a.x?'checked':''} aria-label="完了"><div><span class="tdt">${prTag(a,true)}${esc(a.t)}</span><small><select class="tdc${a.c?'':' no'}" aria-label="案件">${caseOpts(a.c||'')}</select>${!a.c&&a.cs?`<button type="button" class="cs" data-addc="1">＋「${esc(a.cs)}」を案件に登録</button>`:''}${a.w&&!mine(a)?`<span>担当：${esc(a.w)}</span>`:''}${a.d&&!a.dd?`<span>${esc(a.d)}</span>`:''}${ib?'':`<button type="button" data-open="1">${m.kind==='call'?'通話':'会議'}：${esc(m.title)}</button>`}${NOTION_ON&&a.nurl&&/^https:\/\//.test(a.nurl)?`<a href="${esc(a.nurl)}" target="_blank" rel="noopener" style="font-size:12px;color:var(--teal);font-weight:700">Notion ✓</a>`:(NOTION_ON&&a.nerr&&SET.non?'<span style="color:var(--rec)">Notion未送信</span>':'')}</small></div><div class="rt"><input type="date" class="tdd${od?' od':''}" value="${esc(a.dd||'')}" aria-label="期限">${ib?'<button type="button" class="ib" data-del="1" aria-label="削除">×</button>':''}</div></div>`};
-  let h='';for(const[k,label,f]of G){let g=L.filter(f);if(!g.length)continue;g.sort((a,b)=>(a.a.dd||'9').localeCompare(b.a.dd||'9')||PRI[prOf(b.a)]-PRI[prOf(a.a)]||(b.m.created||0)-(a.m.created||0));if(k==='dn')g=g.slice(0,30);h+=`<div class="tdg ${k}"><span>${label}</span><span>${g.length}</span></div>`+g.map(row).join('')}
-  $('td-list').innerHTML=h||`<p class="none">${tdf!=='all'||tdfc!=='*'?'当てはまるタスクはありません。':'タスクはまだありません。通話メモや会議をAIでまとめると、ここに自動で集まります。'}</p>`;
+  const key=TS.k||'due',desc=TS.o?TS.o==='desc':key==='pr'||key==='new';
+  const q=normQ(tdq);if(q)L=L.filter(x=>normQ([x.a.t,x.a.c,x.a.cs,x.a.w,x.a.d,x.a.dd,prOf(x.a),x.m.title,x.m.contact].join(' ')).includes(q));
+  const byDue=(a,b)=>(a.a.dd||'9999').localeCompare(b.a.dd||'9999'),byPr=(a,b)=>PRI[prOf(a.a)]-PRI[prOf(b.a)],byNew=(a,b)=>(a.m.created||0)-(b.m.created||0)||b.i-a.i,byCase=(a,b)=>(a.a.c||'').localeCompare(b.a.c||'','ja');
+  const dir=f=>desc?(a,b)=>-f(a,b):f;
+  let groups;const open=L.filter(x=>!x.a.x),done=L.filter(x=>x.a.x);
+  if(key==='due'){groups=G.filter(g=>g[0]!=='dn').map(([k,label,f])=>[k,label,open.filter(f)]);if(desc){const top=groups.slice(0,3).reverse();groups=[...top,...groups.slice(3)]}
+    groups.forEach(g=>g[2].sort((a,b)=>dir(byDue)(a,b)||-byPr(a,b)||byNew(b,a)))}
+  else if(key==='pr'){groups=['高','中','低'].map(p=>['p'+PRI[p],'重要度 '+p,open.filter(x=>prOf(x.a)===p)]);if(!desc)groups.reverse();groups.forEach(g=>g[2].sort((a,b)=>byDue(a,b)||byNew(b,a)))}
+  else if(key==='case'){const names=[...new Set(open.map(x=>x.a.c||''))].sort((a,b)=>a===''?1:b===''?-1:a.localeCompare(b,'ja'));if(desc){names.reverse();const k0=names.indexOf('');if(k0>=0){names.splice(k0,1);names.push('')}}
+    groups=names.map(n=>['cg',n?'案件：'+n:'案件：未設定',open.filter(x=>(x.a.c||'')===n)]);groups.forEach(g=>g[2].sort((a,b)=>byDue(a,b)||-byPr(a,b)))}
+  else{groups=[['nw',desc?'新しい順':'古い順',open.slice().sort(dir(byNew))]]}
+  done.sort((a,b)=>(b.m.upd||0)-(a.m.upd||0));groups.push(['dn','完了',done.slice(0,30)]);
+  let h='';for(const[k,label,g]of groups){if(!g.length)continue;h+=`<div class="tdg ${k}"><span>${esc(label)}</span><span>${k==='dn'?done.length:g.length}</span></div>`+g.map(row).join('')}
+  const LB={due:['近い順','遠い順'],pr:['低い順','高い順'],case:['あ→ん','ん→あ'],new:['古い順','新しい順']}[key];$('td-s').value=key;$('td-o').textContent=(desc?'降順：':'昇順：')+LB[desc?1:0];
+  $('td-list').innerHTML=h||`<p class="none">${tdf!=='all'||tdfc!=='*'||q?'当てはまるタスクはありません。':'タスクはまだありません。通話メモや会議をAIでまとめると、ここに自動で集まります。'}</p>`;
 }
 $('td-fc').onchange=()=>{tdfc=$('td-fc').value;renderTodo()};
+const normQ=v=>String(v||'').normalize('NFKC').toLowerCase().replace(/\s+/g,'');
+const saveTS=()=>{try{localStorage.setItem('gijiroku.tdsort',JSON.stringify(TS))}catch(e){}};
+$('td-q').oninput=()=>{tdq=$('td-q').value;renderTodo()};
+$('td-s').onchange=()=>{TS={k:$('td-s').value};saveTS();renderTodo()};
+$('td-o').onclick=()=>{const key=TS.k||'due',desc=TS.o?TS.o==='desc':key==='pr'||key==='new';TS.k=key;TS.o=desc?'asc':'desc';saveTS();renderTodo()};
 $('td-ms').onclick=openMaster;
 function addCaseFromTask(nm){nm=String(nm||'').trim();if(!nm)return;const x=master();if(!matchCase(nm)){x.cases.push({n:nm,a:[]});touch(x.id,0)}const c=matchCase(nm)||nm;
   for(const{m,a}of allTodos())if(!a.c&&a.cs&&(normC(a.cs)===normC(nm)||matchCase(a.cs)===c)){a.c=c;delete a.cs;touch(m.id,300)}
