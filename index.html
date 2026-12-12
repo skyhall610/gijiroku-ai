@@ -378,7 +378,7 @@ mark{background:var(--hl);color:inherit;border-radius:3px}
 <div class="row"><button type="button" id="s-exp">バックアップを書き出す</button><button type="button" id="s-imp">バックアップを読み込む</button><input type="file" id="s-impf" accept=".json,application/json" hidden></div>
 <div class="row"><button type="button" class="dang" id="s-wipe">すべてのデータを削除</button></div>
 </div>
-<p style="font-size:12px;color:var(--mut);text-align:center;margin-top:18px">議事録AI v3.3</p>
+<p style="font-size:12px;color:var(--mut);text-align:center;margin-top:18px">議事録AI v3.4</p>
 </div></section>
 
 <style>
@@ -686,14 +686,17 @@ function addText(text,t){
   else m.segs.push({id:uid(),t:Math.floor(t),s:R.cur,x:text});
   R.forceNew=false;m.dur=Math.max(m.dur,Math.floor(elapsed()));if(m.segs.length===1&&!dict)note('');renderRec();touch(m.id,1500);
 }
-function startRec(){
+/* 録音中は画面を消さない（Screen Wake Lock。iPhoneは iOS 16.4 以降） */
+async function keepAwake(on){try{if(on){if(R.wl||!('wakeLock' in navigator))return;R.wl=await navigator.wakeLock.request('screen');R.wl.addEventListener('release',()=>{R.wl=null})}else if(R.wl){const w=R.wl;R.wl=null;await w.release()}}catch(e){R.wl=null}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&R.running)keepAwake(true)});
+function startRec(){keepAwake(true);
   R.sysP=null;if(!$('r-sysw').hidden&&$('r-sys').checked){try{R.sysP=navigator.mediaDevices.getDisplayMedia({video:true,audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},systemAudio:'include',selfBrowserSurface:'exclude',surfaceSwitching:'include'});R.sysP.catch(()=>{})}catch(e){R.sysP=null}}
   const withAudio=SET.audio||!!R.sysP;if(dict){dict.start().catch(e=>{const c=e&&e.code;if(c==='not_granted'){dict=null;note('マイクの使用が許可されませんでした。下の入力欄から手入力・キーボード音声入力で記録できます。')}else if(c==='dismissed')note('許可の確認が閉じられました。もう一度 ● を押してください。');else if(c!=='stopped')note('文字起こしを開始できませんでした（'+(c||'エラー')+'）。少し待ってもう一度お試しください。');stopTimer();})}
   R.running=true;R.t0=Date.now();clearInterval(R.timer);R.timer=setInterval(recUI,500);recUI();
   if(!dict)$('r-in').focus();else if(M[R.id].segs.length===0)note('');
   if(withAudio)startAudio();
 }
-function stopTimer(){if(!R.running)return;R.base=elapsed();R.running=false;clearInterval(R.timer);const m=M[R.id];if(m){m.dur=Math.max(m.dur,Math.floor(R.base));touch(m.id)}recUI()}
+function stopTimer(){keepAwake(false);if(!R.running)return;R.base=elapsed();R.running=false;clearInterval(R.timer);const m=M[R.id];if(m){m.dur=Math.max(m.dur,Math.floor(R.base));touch(m.id)}recUI()}
 async function pauseRec(){stopTimer();const p=stopAudio();if(dict&&dict.active&&dict.active()){try{await dict.stop()}catch(e){}}await p}
 $('r-sys').onchange=()=>{SET.sys=$('r-sys').checked;saveSet()};
 $('r-main').onclick=()=>{if(R.running)pauseRec();else startRec()};
