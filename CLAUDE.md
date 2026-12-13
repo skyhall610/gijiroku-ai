@@ -8,7 +8,7 @@
 - index.html … アプリ本体（HTML・CSS・JSを1ファイルに収めている）
 - sw.js … オフライン用のサービスワーカー。**index.html を変えたら CACHE の版数（gijiroku-ai-vN）を必ず1つ上げる**
 - manifest.webmanifest / icon.svg / icon-180.png（iPhone用・角丸なし）/ icon-192.png / icon-512.png / icon-maskable.png
-- 設定画面の一番下に版数「議事録AI vX.Y」を表示している。更新したら上げる（現在 v3.9）
+- 設定画面の一番下に版数「議事録AI vX.Y」を表示している。更新したら上げる（現在 v4.0）
 
 ## 仕組み
 - 保存：端末内の IndexedDB（DB名 gijiroku-ai、ストア recs＝記録、audio＝音声Blob）。サーバーなし
@@ -67,6 +67,8 @@
 ## 作業の進め方
 - 変更したら：index.html の版数表示と sw.js の CACHE を上げる → Playwright で確認 → main に push（GitHub Pages に1〜2分で反映）→ 持ち主には「右上の更新ボタンで反映」と伝える
 - 持ち主はPC・携帯の操作に不慣れな面がある。手順は画面の文言どおりに、1ステップずつ。秘密のキーはチャットに貼らないよう案内する
+
+- 検索欄（#q・#t-q・#td-q）は autocomplete="off"。Edgeの自動入力で「はる」などが入る問題があったため、自分で触っていない欄に入った文字は消す（v4.0）
 
 ## データの取り込み記録
 - 2026-12-13：Notion「営業タスク」（collection://cec56aa0-5dec-4611-a36f-63dff0e27d3a）の未完了88件を、gijiroku-data の records/_inbox.json に直接追加（同期で各端末に入る）。

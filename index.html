@@ -133,13 +133,13 @@ body[data-htab=todo] #v-home .quick{display:none}body[data-htab=todo] #h-todo .t
 </div>
 <nav class="htabs" id="htabs"><button type="button" data-h="list" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>記録</button><button id="b-rec2" class="recfab" type="button" aria-label="通話メモ"><span class="rf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></span>通話メモ</button><button type="button" data-h="todo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 12l3 3 5-6"/></svg>タスク<span id="todo-n" class="badge" hidden></span></button></nav>
 <div id="h-list">
-<input id="q" class="search" type="search" placeholder="相手・会議名・発言・要約を検索" aria-label="検索">
+<input id="q" class="search" type="search" autocomplete="off" autocorrect="off" spellcheck="false" name="gj-q-nofill" placeholder="相手・会議名・発言・要約を検索" aria-label="検索">
 <div class="chips" id="hchips"><button type="button" data-f="all" class="on">すべて</button><button type="button" data-f="call">通話</button><button type="button" data-f="meet">会議</button><button type="button" data-f="star">★ あり</button><button type="button" data-f="todo">未完了のタスク</button></div>
 <div id="cards" class="cards"></div>
 </div>
 <div id="h-todo" hidden>
 <form id="td-form" class="tdadd"><input id="td-in" placeholder="タスクを追加" aria-label="タスクを追加" enterkeyhint="done"><select id="td-c" aria-label="案件"></select><select id="td-p" aria-label="重要度"><option value="高">重要度 高</option><option value="中" selected>重要度 中</option><option value="低">重要度 低</option></select><label class="tdl"><span>期限</span><input id="td-d" type="date" aria-label="期限"></label><button class="pri" type="submit">追加</button></form>
-<div class="tdsort"><input id="td-q" type="search" placeholder="タスクを検索（内容・案件・相手など）" aria-label="タスクを検索"><select id="td-s" aria-label="並び替え"><option value="due">期限順</option><option value="pr">重要度順</option><option value="case">案件名順</option><option value="new">登録順</option></select><button type="button" id="td-o" aria-label="昇順・降順の切り替え"></button></div>
+<div class="tdsort"><input id="td-q" type="search" autocomplete="off" autocorrect="off" spellcheck="false" name="gj-td-q-nofill" placeholder="タスクを検索（内容・案件・相手など）" aria-label="タスクを検索"><select id="td-s" aria-label="並び替え"><option value="due">期限順</option><option value="pr">重要度順</option><option value="case">案件名順</option><option value="new">登録順</option></select><button type="button" id="td-o" aria-label="昇順・降順の切り替え"></button></div>
 <div class="tdtool"><select id="td-fc" aria-label="案件で絞り込み"></select><button type="button" id="td-ms">案件・用語の登録</button></div>
 <div class="chips" id="tdchips"><button type="button" data-t="all" class="on">すべて</button><button type="button" data-t="mine">自分の</button><button type="button" data-t="hi">重要度 高</button></div>
 <div id="td-list"></div>
@@ -276,7 +276,7 @@ button.tm{min-height:28px;padding:0 6px;border:0;background:none;font-size:13px;
 mark{background:var(--hl);color:inherit;border-radius:3px}
 </style>
 <div class="pane p-tr">
-<div class="trbar"><input id="t-q" type="search" placeholder="文字起こし内を検索" aria-label="文字起こし内を検索"><button type="button" id="t-star">★のみ</button><button type="button" id="t-spk">話者名</button><button type="button" id="t-fix">誤字を直す</button><span id="t-cnt" class="cnt"></span></div>
+<div class="trbar"><input id="t-q" type="search" autocomplete="off" autocorrect="off" spellcheck="false" name="gj-t-q-nofill" placeholder="文字起こし内を検索" aria-label="文字起こし内を検索"><button type="button" id="t-star">★のみ</button><button type="button" id="t-spk">話者名</button><button type="button" id="t-fix">誤字を直す</button><span id="t-cnt" class="cnt"></span></div>
 <div id="t-spked" class="spked" hidden></div>
 <div id="t-audio" class="player" hidden></div>
 <div id="t-segs"></div>
@@ -384,7 +384,7 @@ mark{background:var(--hl);color:inherit;border-radius:3px}
 <div class="row"><button type="button" id="s-exp">バックアップを書き出す</button><button type="button" id="s-imp">バックアップを読み込む</button><input type="file" id="s-impf" accept=".json,application/json" hidden></div>
 <div class="row"><button type="button" class="dang" id="s-wipe">すべてのデータを削除</button></div>
 </div>
-<p style="font-size:12px;color:var(--mut);text-align:center;margin-top:18px">議事録AI v3.9</p>
+<p style="font-size:12px;color:var(--mut);text-align:center;margin-top:18px">議事録AI v4.0</p>
 </div></section>
 
 <style>
@@ -668,6 +668,13 @@ $('cl-go').onclick=()=>saveCall(true);$('cl-save').onclick=()=>saveCall(false);
 $('cl-mic').onclick=()=>{if(!dict)return;if(CL.listening){dict.stop().catch(()=>{});return}
   dict.start().catch(e=>{const c=e&&e.code;if(c==='not_granted'||c==='unavailable'){dict=null;$('cl-mic').hidden=true;toast('音声入力は使えません。キーボードのマイクをお使いください')}else if(c!=='stopped'&&c!=='dismissed')toast('音声入力を開始できませんでした')})};
 $('q').oninput=renderHome;
+/* ブラウザの自動入力で検索欄に文字が入るのを防ぐ（自分で触っていない欄に入った文字は消す） */
+['q','t-q','td-q'].forEach(id=>{const el=$(id);if(!el)return;let mine=false;
+  ['focus','pointerdown','keydown','paste','compositionstart','drop'].forEach(ev=>el.addEventListener(ev,()=>{mine=true}));
+  el.addEventListener('blur',()=>{if(!el.value)mine=false});
+  const chk=()=>{if(!mine&&el.value){el.value='';el.dispatchEvent(new Event('input'))}};
+  el.addEventListener('input',()=>{if(!mine)setTimeout(chk,0)});el.addEventListener('change',()=>{if(!mine)chk()});
+  [300,1200,3000].forEach(t=>setTimeout(chk,t))});
 $('hchips').onclick=e=>{const b=e.target.closest('button');if(!b)return;hf=b.dataset.f;[...$('hchips').children].forEach(x=>x.classList.toggle('on',x===b));renderHome()};
 $('cards').onclick=e=>{const b=e.target.closest('.card');if(b)openDoc(b.dataset.id)};
 const canSysRec=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia)&&!matchMedia('(pointer:coarse)').matches;
