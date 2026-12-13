@@ -8,7 +8,7 @@
 - index.html … アプリ本体（HTML・CSS・JSを1ファイルに収めている）
 - sw.js … オフライン用のサービスワーカー。**index.html を変えたら CACHE の版数（gijiroku-ai-vN）を必ず1つ上げる**
 - manifest.webmanifest / icon.svg / icon-180.png（iPhone用・角丸なし）/ icon-192.png / icon-512.png / icon-maskable.png
-- 設定画面の一番下に版数「議事録AI vX.Y」を表示している。更新したら上げる（現在 v3.8）
+- 設定画面の一番下に版数「議事録AI vX.Y」を表示している。更新したら上げる（現在 v3.9）
 
 ## 仕組み
 - 保存：端末内の IndexedDB（DB名 gijiroku-ai、ストア recs＝記録、audio＝音声Blob）。サーバーなし
@@ -38,6 +38,9 @@
   ブラウザの音声認識（SpeechRecognition）や Gemini Transcribe には言葉のヒントを渡せないため、あとから直す方式
 - 録音中は画面を消さない（v3.4）：keepAwake()。startRec で navigator.wakeLock.request('screen')、stopTimer で解除、画面に戻ったら取り直す（R.wl）
 - 更新：携帯は下に引っぱる、PCも含め画面右上の更新ボタン（歯車の左）でも可（録音中は無効）
+- PCのホームは「録音（対面）」#b-rec と「オンライン会議」#b-online の2つ（v3.9、startMeet(online)）。#b-online は canSysRec()（getDisplayMedia あり・指が主の画面でない）のときだけ表示、携帯では非表示。オンラインは m.online=true・題名「オンライン会議 …」で、押した瞬間に画面共有の確認が出て録音開始
+  - 録音画面のチェックは記録ごと（m.online）。openRec では m.online、無ければ SET.sys。録音中は変えられず、一時停止中にチェック→●で途中からオンラインに切り替え可
+  - 音声の区切り m.audio[] に d（秒）を保存。音声から文字起こしすると、音声の無い時間帯の発言（切り替え前の対面部分など）は残して合わせる。話者IDは 'v<時刻>_<n>' で前の文字起こしとぶつからない
 - PCのオンライン会議：録音画面の「オンライン会議の相手の声も録る」をオンにすると、● で getDisplayMedia（画面＋システム音声）を求め、マイクと混ぜて MediaRecorder で録音。相手の声はリアルタイムには文字にならないので、終了時に音声から文字起こし（Geminiキーが必要）。設定は SET.sys
 - PCでの使い方：Edge/Chrome で公開先を開き「アプリとしてインストール」。Claudeとは無関係に単独で動く（会社PCは「組織が管理」でインストール不可の場合あり→タブのまま使う）
 - 携帯とPCの同期（v2.7）：非公開リポジトリ skyhall610/gijiroku-data の records/<id>.json に1記録1ファイルで保存（GitHub Contents API、fine-grained トークンを各端末の設定に保存：SET.ghtok / SET.ghrepo / SET.ghon）。

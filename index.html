@@ -50,7 +50,7 @@ input,textarea{font-size:16px;border:1px solid var(--line);border-radius:10px;ba
 
 <style>
 .wrap{max-width:1240px;margin:0 auto;padding:18px max(4vw,16px) 48px}
-.quick{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:12px}
+.quick{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:12px}.quick.on4{grid-template-columns:1.3fr 1fr 1fr 1fr}
 .qt{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:12px;align-items:center;text-align:left;white-space:normal;padding:16px;min-height:84px;border-radius:18px;background:var(--paper);border:1px solid var(--line);box-shadow:0 10px 24px -20px rgba(80,20,20,.6)}
 .qt .qi{grid-row:1/3;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--soft);color:var(--rec)}
 .qt .qi svg{width:24px;height:24px}
@@ -112,7 +112,7 @@ body[data-view=home] #v-home .wrap{padding-bottom:calc(96px + env(safe-area-inse
 .htabs button{flex:1;flex-direction:column;gap:0;font-size:12px;min-height:54px;border:0;margin:0;justify-content:center}
 .htabs .on{color:var(--rec)}.htabs svg{display:block}
 .htabs .badge{position:absolute;margin:-30px 0 0 26px}
-#q-call{display:none}.quick #b-rec{grid-column:1/-1;min-height:96px;background:linear-gradient(135deg,#ff8a5c,#d81e5b 55%,#5a0f4a);border:0;color:#fff}.quick #b-rec .qi{background:rgba(255,255,255,.2);color:#fff}.quick #b-rec small{color:rgba(255,255,255,.85)}.quick #b-rec b{font-size:20px}.quick #b-imp{grid-column:1/-1;min-height:60px}
+#q-call{display:none}.quick #b-online{display:none}.quick #b-rec{grid-column:1/-1;min-height:96px;background:linear-gradient(135deg,#ff8a5c,#d81e5b 55%,#5a0f4a);border:0;color:#fff}.quick #b-rec .qi{background:rgba(255,255,255,.2);color:#fff}.quick #b-rec small{color:rgba(255,255,255,.85)}.quick #b-rec b{font-size:20px}.quick #b-imp{grid-column:1/-1;min-height:60px}
 .htabs .recfab{display:flex;flex:0 0 96px;color:var(--rec);overflow:visible}
 .htabs .recfab .rf{width:68px;height:68px;margin-top:-30px;margin-bottom:2px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#ff8a5c,#d81e5b 55%,#7a1150);border:4px solid var(--paper);box-shadow:0 8px 18px -6px rgba(150,20,70,.7)}
 .htabs .recfab .rf svg{display:block;width:30px;height:30px}
@@ -127,7 +127,8 @@ body[data-htab=todo] #v-home .quick{display:none}body[data-htab=todo] #h-todo .t
 <section id="v-home" class="view"><div class="wrap">
 <div class="quick">
 <button id="q-call" class="qt call" type="button"><span class="qi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></span><b>通話メモ</b><small><span class="pc-o">通話の文字起こしを貼るか、話して入力 → AIがメモとタスクに</span><span class="sp-o">押すとすぐ録音。案件名と内容を話すだけで、メモとタスクに</span></small></button>
-<button id="b-rec" class="qt" type="button"><span class="qi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><b>録音</b><small><span class="pc-o">会議を文字起こし</span><span class="sp-o">押すとすぐ録音。会議・打ち合わせを文字起こしして、要約とタスクに</span></small></button>
+<button id="b-rec" class="qt" type="button"><span class="qi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><b><span class="pc-o">録音（対面）</span><span class="sp-o">録音</span></b><small><span class="pc-o">会議室・打ち合わせを文字起こし</span><span class="sp-o">押すとすぐ録音。会議・打ち合わせを文字起こしして、要約とタスクに</span></small></button>
+<button id="b-online" class="qt" type="button" hidden><span class="qi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M9 10.5l2 2 4-4"/></svg></span><b>オンライン会議</b><small>Zoom・Teams・Meetの相手の声も録音</small></button>
 <button id="b-imp" class="qt" type="button"><span class="qi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9 15l3 3 3-3"/></svg></span><b>取り込み</b><small>音声ファイル・テキスト</small></button>
 </div>
 <nav class="htabs" id="htabs"><button type="button" data-h="list" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>記録</button><button id="b-rec2" class="recfab" type="button" aria-label="通話メモ"><span class="rf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></span>通話メモ</button><button type="button" data-h="todo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 12l3 3 5-6"/></svg>タスク<span id="todo-n" class="badge" hidden></span></button></nav>
@@ -208,7 +209,7 @@ body[data-htab=todo] #v-home .quick{display:none}body[data-htab=todo] #h-todo .t
 <div class="clock" id="r-clock"><span class="dot"></span><span id="r-time">0:00</span><span id="r-state">待機中</span></div>
 <div id="r-note" class="note" hidden></div>
 <button type="button" id="r-paste" class="ghost" hidden style="min-height:36px;font-size:14px;margin:-2px 0 6px;padding:0 4px;color:var(--teal)">文字起こしを貼り付けて入力する →</button>
-<label id="r-sysw" class="sysw" hidden><input type="checkbox" id="r-sys"><span><b>オンライン会議の相手の声も録る</b><small>Zoom・Teams・Meetなど。● を押すと共有する画面を聞かれるので、会議の画面（またはタブ）を選び、「音声も共有」をオンにしてください。</small></span></label>
+<label id="r-sysw" class="sysw" hidden><input type="checkbox" id="r-sys"><span><b>オンライン会議の相手の声も録る</b><small>Zoom・Teams・Meetなど。● を押すと共有する画面を聞かれるので、会議の画面（またはタブ）を選び、「音声も共有」をオンにしてください。録音の途中でも、一時停止してからチェックを入れて ● を押せば切り替えられます。</small></span></label>
 <div id="r-list" class="rlist"></div>
 <div class="dock">
 <div class="spk" id="r-spk"></div>
@@ -383,7 +384,7 @@ mark{background:var(--hl);color:inherit;border-radius:3px}
 <div class="row"><button type="button" id="s-exp">バックアップを書き出す</button><button type="button" id="s-imp">バックアップを読み込む</button><input type="file" id="s-impf" accept=".json,application/json" hidden></div>
 <div class="row"><button type="button" class="dang" id="s-wipe">すべてのデータを削除</button></div>
 </div>
-<p style="font-size:12px;color:var(--mut);text-align:center;margin-top:18px">議事録AI v3.8</p>
+<p style="font-size:12px;color:var(--mut);text-align:center;margin-top:18px">議事録AI v3.9</p>
 </div></section>
 
 <style>
@@ -669,7 +670,11 @@ $('cl-mic').onclick=()=>{if(!dict)return;if(CL.listening){dict.stop().catch(()=>
 $('q').oninput=renderHome;
 $('hchips').onclick=e=>{const b=e.target.closest('button');if(!b)return;hf=b.dataset.f;[...$('hchips').children].forEach(x=>x.classList.toggle('on',x===b));renderHome()};
 $('cards').onclick=e=>{const b=e.target.closest('.card');if(b)openDoc(b.dataset.id)};
-$('b-rec').onclick=()=>{if(mode==='loading')return toast('読み込み中です。少しお待ちください');const m=newMeeting();M[m.id]=m;openRec(m.id,true);startRec()};
+const canSysRec=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia)&&!matchMedia('(pointer:coarse)').matches;
+function startMeet(online){if(mode==='loading')return toast('読み込み中です。少しお待ちください');const m=newMeeting();m.online=!!online&&canSysRec();if(m.online)m.title=m.title.replace(/^会議/,'オンライン会議');M[m.id]=m;openRec(m.id,true);startRec()}
+$('b-rec').onclick=()=>startMeet(false);
+$('b-online').onclick=()=>startMeet(true);
+if(canSysRec()){$('b-online').hidden=false;document.querySelector('.quick').classList.add('on4')}
 $('b-rec2').onclick=()=>startCallRec();
 $('b-imp').onclick=importDialog;
 
@@ -679,7 +684,7 @@ const elapsed=()=>R.base+(R.running?(Date.now()-R.t0)/1000:0);
 function openRec(id,fresh){
   R.id=id;cur=id;const m=M[id];R.base=m.dur||0;R.running=false;R.forceNew=true;R.pStart=null;R.cur=m.speakers[0]?.id||'a';
   $('r-title').value=m.title;$('r-paste').hidden=true;go('rec');renderSpk();renderRec();recUI();R.sysUsed=false;
-  const canSys=!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia)&&!matchMedia('(pointer:coarse)').matches;$('r-sysw').hidden=!canSys;$('r-sys').checked=canSys&&!!SET.sys;
+  const canSys=!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia)&&!matchMedia('(pointer:coarse)').matches;$('r-sysw').hidden=!canSys;$('r-sys').checked=canSys&&(m.online!=null?!!m.online:!!SET.sys);
   if(!dict){note('このブラウザでは自動の文字起こしが使えません。入力欄でキーボードのマイク（音声入力）を使って記録できます。'+(SET.audio?'音声は録音されます。':'')+'')}
   else note(fresh?'● ボタンを押すと録音と文字起こしが始まります。話者を切り替えると、そこから新しい段落になります。':'');
 }
@@ -722,7 +727,7 @@ function startRec(){keepAwake(true);
 }
 function stopTimer(){keepAwake(false);if(!R.running)return;R.base=elapsed();R.running=false;clearInterval(R.timer);const m=M[R.id];if(m){m.dur=Math.max(m.dur,Math.floor(R.base));touch(m.id)}recUI()}
 async function pauseRec(){stopTimer();const p=stopAudio();if(dict&&dict.active&&dict.active()){try{await dict.stop()}catch(e){}}await p}
-$('r-sys').onchange=()=>{SET.sys=$('r-sys').checked;saveSet()};
+$('r-sys').onchange=()=>{const on=$('r-sys').checked;const m=M[R.id];if(m){m.online=on;touch(m.id,0)}if(on&&elapsed()>0)note('● を押すと、ここからオンライン会議の相手の声も録音します。共有する画面を聞かれたら、会議の画面（またはタブ）を選び、「音声も共有」をオンにしてください。')};
 $('r-main').onclick=()=>{if(R.running)pauseRec();else startRec()};
 $('r-star').onclick=()=>{const m=M[R.id],l=m.segs[m.segs.length-1];if(!l)return toast('まだ発言がありません');l.star=!l.star;renderRec();touch(m.id);const b=$('r-star');b.classList.add('flash');setTimeout(()=>b.classList.remove('flash'),400);toast(l.star?'直前の発言に★を付けました':'★を外しました')};
 $('r-form').onsubmit=e=>{e.preventDefault();const v=$('r-in').value;if(!v.trim())return;R.forceNew=true;addText(v,elapsed());$('r-in').value=''};
@@ -757,7 +762,7 @@ async function startAudio(){if(AR.rec||!navigator.mediaDevices||!navigator.media
 async function stopAudio(){const r=AR.rec;if(!r)return;AR.rec=null;
   await new Promise(res=>{r.onstop=res;try{r.stop()}catch(e){res()}setTimeout(res,3000)});try{AR.stream.getTracks().forEach(t=>t.stop());(AR.extra||[]).forEach(x=>x.getTracks().forEach(t=>t.stop()));AR.extra=[];if(AR.ctx){AR.ctx.close();AR.ctx=null}}catch(e){}
   const blob=new Blob(AR.chunks,{type:AR.type});AR.chunks=[];const m=M[AR.id];if(!m||blob.size<2000)return;
-  const key=AR.id+':'+uid();try{await tx('audio','readwrite',s=>s.put(blob,key));(m.audio=m.audio||[]).push({k:key,at:AR.at,type:AR.type});touch(m.id,0)}catch(e){toast('音声を保存できませんでした（容量不足の可能性）')}}
+  const key=AR.id+':'+uid();try{await tx('audio','readwrite',s=>s.put(blob,key));(m.audio=m.audio||[]).push({k:key,at:AR.at,type:AR.type,d:Math.max(1,Math.round(elapsed()-AR.at))});touch(m.id,0)}catch(e){toast('音声を保存できませんでした（容量不足の可能性）')}}
 let playURL=null,playKey=null;
 async function loadPart(p){if(playKey===p.k)return true;const b=await tx('audio','readonly',s=>s.get(p.k));if(!b)return false;if(playURL)URL.revokeObjectURL(playURL);playURL=URL.createObjectURL(b);playKey=p.k;const a=$('d-audio');a.src=playURL;return true}
 async function renderPlayer(){const m=M[cur],box=$('t-audio');let parts=(m&&m.audio)||[];
@@ -823,7 +828,7 @@ async function transcribeAudio(id,o={}){const m=M[id];if(!m||!(m.audio&&m.audio.
   trBusy=id;trCtl=new AbortController();setTab('tr');renderPlayer();
   const segs=[],spkIds=new Map();let n=0,total=0,failed=0,mode=SET.txmode==='flash'?'flash':'tx',fellBack=false;
   // 区切りごとの話者ラベル → 話者ID（区切りが違えば別IDにして、あとでAIがまとめる）
-  const sidOf=(job,lab)=>{const k=job+'|'+lab;if(!spkIds.has(k))spkIds.set(k,'v'+spkIds.size);return spkIds.get(k)};
+  const stamp=Date.now().toString(36);const sidOf=(job,lab)=>{const k=job+'|'+lab;if(!spkIds.has(k))spkIds.set(k,'v'+stamp+'_'+spkIds.size);return spkIds.get(k)};
   try{
     const jobs=[];let ji=0;for(const p of m.audio){const blob=await tx('audio','readonly',s=>s.get(p.k));if(!blob)continue;const mt=(blob.type||p.type||'').split(';')[0];
       if(TXM[mt]&&blob.size<=14e6)jobs.push({i:ji++,blob,mt,off:p.at});
@@ -845,9 +850,15 @@ async function transcribeAudio(id,o={}){const m=M[id];if(!m||!(m.audio&&m.audio.
       let lab='話者A';const sp=l.match(/^(話者[A-ZＡ-Ｚa-z0-9０-９]+|[^:：\s]{1,12})\s*[:：]\s*/);if(sp){lab=sp[1];l=l.slice(sp[0].length)}
       if(l)segs.push({id:uid(),t:Math.floor(off+t),s:sidOf(job,lab),x:l})}}
     if(!segs.length)throw{message:failed?'文字起こしできませんでした。もう一度お試しください':'音声から言葉を聞き取れませんでした'};
+    // 音声が無い時間（途中からオンライン会議に切り替えた前の部分など）の文字起こしは残す
+    const rng=m.audio.map(p=>[p.at,p.d!=null?p.at+p.d+2:Infinity]);const inR=t=>rng.some(([a,b])=>t>=a-1&&t<b);
+    const keep=m.segs.filter(sg=>!inR(sg.t||0));segs.push(...keep);
     segs.sort((a,b)=>a.t-b.t);
     const used=[];for(const sg of segs)if(!used.includes(sg.s))used.push(sg.s);
-    m.speakers=used.map((sid,i)=>({id:sid,name:'話者'+(i+1)}));m.segs=segs;if(!m.dur)m.dur=segs[segs.length-1].t+5;touch(id,0);
+    const oldN=new Map(m.speakers.map(x=>[x.id,x.name]));
+    m.speakers=used.map(sid=>({id:sid,name:oldN.get(sid)||''}));
+    {let n=0;const taken=new Set(m.speakers.map(x=>x.name));for(const x of m.speakers)if(!oldN.has(x.id)){do{n++}while(taken.has('話者'+n));x.name='話者'+n;taken.add(x.name)}}
+    m.segs=segs;if(!m.dur)m.dur=segs[segs.length-1].t+5;touch(id,0);
     if(cur===id)renderDoc();
     toast((fellBack?'通常の方法で':'')+(failed?`文字起こしできました（一部 ${failed} か所は失敗）`:`${segs.length}件の発言を文字起こししました`));
     trUI('誤字を確認しています…');await fixTypos(id,{silent:true});trUI('話者の名前を推測しています…');await guessNames(id,{silent:true});
