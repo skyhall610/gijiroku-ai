@@ -8,7 +8,7 @@
 - index.html … アプリ本体（HTML・CSS・JSを1ファイルに収めている）
 - sw.js … オフライン用のサービスワーカー。**index.html を変えたら CACHE の版数（gijiroku-ai-vN）を必ず1つ上げる**
 - manifest.webmanifest / icon.svg / icon-180.png（iPhone用・角丸なし）/ icon-192.png / icon-512.png / icon-maskable.png
-- 設定画面の一番下に版数「議事録AI vX.Y」を表示している。更新したら上げる（現在 v4.2）
+- 設定画面の一番下に版数「議事録AI vX.Y」を表示している。更新したら上げる（現在 v4.3）
 
 ## 仕組み
 - 保存：端末内の IndexedDB（DB名 gijiroku-ai、ストア recs＝記録、audio＝音声Blob）。サーバーなし
@@ -38,6 +38,7 @@
   - glossary()：案件名・呼び方・登録した言葉・自分の名前（優先）＋過去の記録の相手・話者名・キーワード（2回以上出たもの）
 - 誤字の修正（v3.2）：fixTypos(id)。録音の終了後（postRec→そのあと autoSum）、音声からの文字起こしのあと、通話メモをAIでまとめる前に実行。文字起こしを行番号付きで送り、用語集と文脈から聞き間違いだけを直させる（{"fix":[{i,x}]}、長さが大きく変わるものは採用しない）。「元に戻す」付き。文字起こしタブの「誤字を直す」でも実行。設定 SET.fix（既定オン）。textLLM()（Geminiキー or Claude API）が必要。
   ブラウザの音声認識（SpeechRecognition）や Gemini Transcribe には言葉のヒントを渡せないため、あとから直す方式
+- 要約のコピー（v4.3）：要約タブの上に「要約をコピー」#sum-copy2、下に #sum-copy（どちらも sumText()＝記号なしの【題名】■見出し・中黒の文章、LINE・メール向け）と「記号付きでコピー」#sum-copymd（minutesMD＝Markdown、Notion向け）
 - 録音中は画面を消さない（v3.4）：keepAwake()。startRec で navigator.wakeLock.request('screen')、stopTimer で解除、画面に戻ったら取り直す（R.wl）
 - 更新：携帯は下に引っぱる、PCも含め画面右上の更新ボタン（歯車の左）でも可（録音中は無効）
 - PCのホームは「録音（対面）」#b-rec と「オンライン会議」#b-online の2つ（v3.9、startMeet(online)）。#b-online は canSysRec()（getDisplayMedia あり・指が主の画面でない）のときだけ表示、携帯では非表示。オンラインは m.online=true・題名「オンライン会議 …」で、押した瞬間に画面共有の確認が出て録音開始

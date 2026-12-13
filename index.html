@@ -63,6 +63,7 @@ input,textarea{font-size:16px;border:1px solid var(--line);border-radius:10px;ba
 .htabs .on{color:var(--ink);border-bottom-color:var(--rec)}
 .htabs svg{width:20px;height:20px;display:none}
 .htabs .recfab{display:none}
+.sumtop{display:flex;justify-content:flex-end;margin:0 0 4px}.sumtop button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;font-size:15px}
 #cbx{position:fixed;z-index:60;overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px -10px rgba(60,10,30,.35);padding:4px}
 #cbx button{display:flex;justify-content:space-between;gap:8px;align-items:baseline;width:100%;text-align:left;min-height:42px;padding:6px 10px;border:0;border-radius:8px;background:none;font:inherit;font-size:15px;color:var(--ink)}
 #cbx button small{color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
@@ -390,7 +391,7 @@ mark{background:var(--hl);color:inherit;border-radius:3px}
 <div class="row"><button type="button" id="s-exp">バックアップを書き出す</button><button type="button" id="s-imp">バックアップを読み込む</button><input type="file" id="s-impf" accept=".json,application/json" hidden></div>
 <div class="row"><button type="button" class="dang" id="s-wipe">すべてのデータを削除</button></div>
 </div>
-<p style="font-size:12px;color:var(--mut);text-align:center;margin-top:18px">議事録AI v4.2</p>
+<p style="font-size:12px;color:var(--mut);text-align:center;margin-top:18px">議事録AI v4.3</p>
 </div></section>
 
 <style>
@@ -1021,11 +1022,11 @@ function renderSum(){const m=M[cur],p=$('p-sum');
   const S=m.summary;
   if(!S){p.innerHTML=`<div class="empty"><p>${m.segs.length?(m.kind==='call'?'通話の内容から、要約・約束したこと・タスクをAIがまとめます。':'文字起こしから、概要・要点・決定事項・タスクをAIがまとめます。'):'文字起こしがまだありません。録音するか、テキストを取り込むと要約できます。'}</p>${AI&&m.segs.length?`<button type="button" class="pri" id="sum-go">${m.kind==='call'?'AIでメモとタスクを作る':'AIで要約を作成'}</button>`:''}${!AI&&m.segs.length?'<p>AIでまとめるには、設定でAIの使い方を選んでください。</p><button type="button" class="pri" data-goset="1">設定を開く</button>':''}</div>`;const g=$('sum-go');if(g)g.onclick=summarize;return}
   const L=(a,f)=>a&&a.length?`<ul>${a.map(f).join('')}</ul>`:'<p class="none" style="padding:4px 0">なし</p>';
-  p.innerHTML=`<h4>概要</h4><p class="ov">${esc(S.overview)}</p><h4>要点</h4>${L(S.points,x=>`<li>${esc(x)}</li>`)}<h4>${m.kind==='call'?'合意したこと':'決定事項'}</h4>${L(S.decisions,x=>`<li>${esc(x)}</li>`)}<h4>タスク</h4>${S.actions&&S.actions.length?S.actions.map((a,i)=>`<label class="act${a.x?' done':''}"><input type="checkbox" data-i="${i}" ${a.x?'checked':''}><span>${prTag(a)}${esc(a.t)}</span><small>${[a.c?'案件：'+esc(a.c):(a.cs?'案件：未設定（候補「'+esc(a.cs)+'」）':'案件：未設定'),a.w&&'担当：'+esc(a.w),(a.dd||a.d)&&'期限：'+esc(a.dd?fmtDD(a.dd):a.d),adTxt(a,m)].filter(Boolean).join(' ・ ')}</small></label>`).join(''):'<p class="none" style="padding:4px 0">なし</p>'}${S.keywords&&S.keywords.length?`<h4>キーワード</h4><div class="kw">${S.keywords.map(k=>`<button type="button" data-k="${esc(k)}">${esc(k)}</button>`).join('')}</div>`:''}
-  <div class="sumbar"><button type="button" class="pri" id="sum-copy">議事録をコピー</button>${AI&&m.segs.length?'<button type="button" id="sum-re">再生成</button>':''}</div>`;
+  p.innerHTML=`<div class="sumtop"><button type="button" class="pri" id="sum-copy2"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>要約をコピー</button></div><h4>概要</h4><p class="ov">${esc(S.overview)}</p><h4>要点</h4>${L(S.points,x=>`<li>${esc(x)}</li>`)}<h4>${m.kind==='call'?'合意したこと':'決定事項'}</h4>${L(S.decisions,x=>`<li>${esc(x)}</li>`)}<h4>タスク</h4>${S.actions&&S.actions.length?S.actions.map((a,i)=>`<label class="act${a.x?' done':''}"><input type="checkbox" data-i="${i}" ${a.x?'checked':''}><span>${prTag(a)}${esc(a.t)}</span><small>${[a.c?'案件：'+esc(a.c):(a.cs?'案件：未設定（候補「'+esc(a.cs)+'」）':'案件：未設定'),a.w&&'担当：'+esc(a.w),(a.dd||a.d)&&'期限：'+esc(a.dd?fmtDD(a.dd):a.d),adTxt(a,m)].filter(Boolean).join(' ・ ')}</small></label>`).join(''):'<p class="none" style="padding:4px 0">なし</p>'}${S.keywords&&S.keywords.length?`<h4>キーワード</h4><div class="kw">${S.keywords.map(k=>`<button type="button" data-k="${esc(k)}">${esc(k)}</button>`).join('')}</div>`:''}
+  <div class="sumbar"><button type="button" class="pri" id="sum-copy">要約をコピー</button><button type="button" id="sum-copymd">記号付きでコピー（Notionなど）</button>${AI&&m.segs.length?'<button type="button" id="sum-re">再生成</button>':''}</div>`;
   p.querySelectorAll('.act input').forEach(c=>c.onchange=()=>{S.actions[+c.dataset.i].x=c.checked;nUpdate(S.actions[+c.dataset.i],{'完了':{checkbox:c.checked}});c.closest('.act').classList.toggle('done',c.checked);touch(cur)});
   p.querySelectorAll('.kw button').forEach(b=>b.onclick=()=>{T.q=b.dataset.k;$('t-q').value=T.q;setTab('tr');renderSegs();$('t-segs').scrollIntoView({block:'start'})});
-  $('sum-copy').onclick=()=>copyText(minutesMD(m),'議事録をコピーしました');
+  $('sum-copy').onclick=$('sum-copy2').onclick=()=>copyText(sumText(m),'要約をコピーしました。LINEやメールに貼り付けられます');$('sum-copymd').onclick=()=>copyText(minutesMD(m),'議事録をコピーしました');
   const r=$('sum-re');if(r)r.onclick=summarize;
 }
 function autoSum(id){const m=M[id];if(!m||m.summary||!m.segs.length||SET.autosum===false)return;
@@ -1083,6 +1084,13 @@ ${transcript(m,60000)||'（文字起こしなし）'}`;
 }
 
 /* ---------- 書き出し ---------- */
+/* 貼り付け用の読みやすい文章（LINE・メール・チャット向け。記号を使わない） */
+function sumText(m){const S=m.summary||{},call=m.kind==='call',dd=a=>a.dd?(d=>`${d.getMonth()+1}/${d.getDate()}（${'日月火水木金土'[d.getDay()]}）`)(new Date(a.dd+'T00:00')):(a.d||'');
+  const L=[`【${m.title}】`,`日時：${fmtDay(m.created)}`];if(call&&m.contact)L.push(`相手：${m.contact}`);if(!call&&m.speakers.length&&m.speakers.some(s=>!/^話者\d+$/.test(s.name)))L.push(`参加者：${m.speakers.map(s=>s.name).join('、')}`);if(m.case)L.push(`案件：${m.case}`);
+  if(S.overview)L.push('',call?'■要約':'■概要',S.overview);if(S.points&&S.points.length)L.push('','■要点',...S.points.map(x=>'・'+x));
+  if(S.decisions&&S.decisions.length)L.push('',call?'■合意したこと':'■決定事項',...S.decisions.map(x=>'・'+x));
+  if(S.actions&&S.actions.length)L.push('','■タスク',...S.actions.map(a=>`・${a.x?'（済）':''}【${prOf(a)}】${a.t}`+(()=>{const x=[a.c&&'案件：'+a.c,a.w&&'担当：'+a.w,dd(a)&&'期限：'+dd(a)].filter(Boolean);return x.length?`（${x.join('／')}）`:''})()));
+  if(m.memo)L.push('','■メモ',m.memo);return L.join('\n')}
 function minutesMD(m){const S=m.summary,L=[`# ${m.title}`,'',`- 日時：${fmtDay(m.created)}`,...(m.kind==='call'?[`- 相手：${m.contact||''}`]:[`- 長さ：${fmtDur(m.dur)}`,`- 参加者：${m.speakers.map(s=>s.name).join('、')}`])];
   if(S){L.push('','## 概要',S.overview);if(S.points.length)L.push('','## 要点',...S.points.map(x=>'- '+x));if(S.decisions.length)L.push('','## 決定事項',...S.decisions.map(x=>'- '+x));if(S.actions.length)L.push('','## タスク',...S.actions.map(a=>`- [${a.x?'x':' '}] 【${prOf(a)}】${a.t}（${[a.c?'案件：'+a.c:'',a.w&&'担当：'+a.w,(a.dd||a.d)&&'期限：'+(a.dd||a.d)].filter(Boolean).join(' / ')||'期限なし'}）`))}
   const st=m.segs.filter(s=>s.star);if(st.length)L.push('','## ★重要な発言',...st.map(s=>`- [${fmtT(s.t)}] ${spk(m,s.s).name}：${s.x}`));
