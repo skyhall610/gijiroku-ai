@@ -68,6 +68,10 @@
 - 変更したら：index.html の版数表示と sw.js の CACHE を上げる → Playwright で確認 → main に push（GitHub Pages に1〜2分で反映）→ 持ち主には「右上の更新ボタンで反映」と伝える
 - 持ち主はPC・携帯の操作に不慣れな面がある。手順は画面の文言どおりに、1ステップずつ。秘密のキーはチャットに貼らないよう案内する
 
+## データの取り込み記録
+- 2026-12-13：Notion「営業タスク」（collection://cec56aa0-5dec-4611-a36f-63dff0e27d3a）の未完了88件を、gijiroku-data の records/_inbox.json に直接追加（同期で各端末に入る）。
+  対応：タスク名→t、取引先→案件（マスターに合えば c、合わなければ cs＝登録候補）、重要度→pr（空は中）、期限→dd、作成日→ad、Notionのページ→nurl。完了済み91件は入れていない。Notion側は変更していない
+
 ## 保留中
 - Notion「営業タスク」への自動追加。コードは index.html にあり、NOTION_ON=false で無効、設定の欄（#s-notion）は hidden。
   Google Apps Script の中継経由（Notionはブラウザから直接書き込めないため）。営業タスクの列：タスク名・期限・相手・取引先・内容・メモ・種類・区分・入力元・完了 など
