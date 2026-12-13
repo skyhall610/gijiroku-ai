@@ -8,7 +8,7 @@
 - index.html … アプリ本体（HTML・CSS・JSを1ファイルに収めている）
 - sw.js … オフライン用のサービスワーカー。**index.html を変えたら CACHE の版数（gijiroku-ai-vN）を必ず1つ上げる**
 - manifest.webmanifest / icon.svg / icon-180.png（iPhone用・角丸なし）/ icon-192.png / icon-512.png / icon-maskable.png
-- 設定画面の一番下に版数「議事録AI vX.Y」を表示している。更新したら上げる（現在 v4.0）
+- 設定画面の一番下に版数「議事録AI vX.Y」を表示している。更新したら上げる（現在 v4.1）
 
 ## 仕組み
 - 保存：端末内の IndexedDB（DB名 gijiroku-ai、ストア recs＝記録、audio＝音声Blob）。サーバーなし
@@ -69,6 +69,7 @@
 - 持ち主はPC・携帯の操作に不慣れな面がある。手順は画面の文言どおりに、1ステップずつ。秘密のキーはチャットに貼らないよう案内する
 
 - 検索欄（#q・#t-q・#td-q）は autocomplete="off"。Edgeの自動入力で「はる」などが入る問題があったため、自分で触っていない欄に入った文字は消す（v4.0）
+- 原因はEdgeのパスワード保存（キー欄が type=password だったため、検索欄をユーザー名として「はる」を保存・自動入力）。v4.1でキー欄（#s-key・#s-gkey2・#g-tok）を type=text＋class="secret"（-webkit-text-security:disc で伏せ字、.shown で表示）に変更し、パスワード保存の対象から外した
 
 ## データの取り込み記録
 - 2026-12-13：Notion「営業タスク」（collection://cec56aa0-5dec-4611-a36f-63dff0e27d3a）の未完了88件を、gijiroku-data の records/_inbox.json に直接追加（同期で各端末に入る）。
