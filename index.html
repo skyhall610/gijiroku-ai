@@ -63,6 +63,9 @@ input,textarea{font-size:16px;border:1px solid var(--line);border-radius:10px;ba
 .htabs .on{color:var(--ink);border-bottom-color:var(--rec)}
 .htabs svg{width:20px;height:20px;display:none}
 .htabs .recfab{display:none}
+#prm{position:fixed;z-index:61;width:180px;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px -10px rgba(60,10,30,.35);padding:4px}
+#prm button{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0 10px;border:0;border-radius:8px;background:none;font:inherit;font-size:15px;color:var(--ink);text-align:left}
+#prm button:hover,#prm button.on{background:var(--soft)}#prm button i{margin-left:auto;font-style:normal;color:var(--teal);font-weight:800}#prm .pr{margin:0}
 .tdx{cursor:text;border-radius:4px;text-decoration:underline dotted color-mix(in srgb,var(--mut) 45%,transparent);text-underline-offset:4px}.tdx:hover{background:var(--soft)}
 textarea.tded{display:block;width:100%;margin:2px 0 4px;min-height:40px;padding:6px 8px;font:inherit;font-size:16px;line-height:1.5;border:2px solid var(--teal);border-radius:8px;background:var(--paper);color:var(--ink);resize:none;overflow:hidden;box-sizing:border-box}
 .sumtop{display:flex;justify-content:flex-end;margin:0 0 4px}.sumtop button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;font-size:15px}
@@ -393,7 +396,7 @@ mark{background:var(--hl);color:inherit;border-radius:3px}
 <div class="row"><button type="button" id="s-exp">バックアップを書き出す</button><button type="button" id="s-imp">バックアップを読み込む</button><input type="file" id="s-impf" accept=".json,application/json" hidden></div>
 <div class="row"><button type="button" class="dang" id="s-wipe">すべてのデータを削除</button></div>
 </div>
-<p style="font-size:12px;color:var(--mut);text-align:center;margin-top:18px">議事録AI v4.4</p>
+<p style="font-size:12px;color:var(--mut);text-align:center;margin-top:18px">議事録AI v4.5</p>
 </div></section>
 
 <style>
@@ -641,7 +644,7 @@ function allTodos(){const out=[];for(const m of Object.values(M))(m.summary?.act
 const mine=a=>!a.w||mineRe().test(a.w.trim());
 const PRI={高:3,中:2,低:1};
 const adOf=(a,m)=>a.ad||(m&&m.kind!=='inbox'?m.created:0)||0;const adTxt=(a,m)=>{const t=adOf(a,m);if(!t)return'';const d=new Date(t);return`追加：${d.getMonth()+1}/${d.getDate()}（${'日月火水木金土'[d.getDay()]}）`};const prOf=a=>PRI[a.pr]?a.pr:'中';
-const prTag=(a,btn)=>btn?`<button type="button" class="pr p${PRI[prOf(a)]}" data-pr="1" title="タップで重要度を変更" aria-label="重要度 ${prOf(a)}">${prOf(a)}</button>`:`<span class="pr p${PRI[prOf(a)]}">${prOf(a)}</span>`;
+const prTag=(a,btn)=>btn?`<button type="button" class="pr p${PRI[prOf(a)]}" data-pr="1" title="押すと重要度を選べます" aria-label="重要度 ${prOf(a)}">${prOf(a)}</button>`:`<span class="pr p${PRI[prOf(a)]}">${prOf(a)}</span>`;
 /* 手入力タスクの内容・期限を変えたら、古い見分け札を「削除済み」にして同期で二重にならないようにする */
 function ibRekey(m,a,oldK){if(!m||m.kind!=='inbox')return;const nk=a.t+'|'+(a.dd||'');if(oldK===nk)return;m.delk=(m.delk||[]).filter(k=>k!==nk);m.delk.push(oldK)}
 /* タスクの文字を押して、その場で書き換える */
@@ -653,6 +656,15 @@ function editTaskText(el,m,a,after){if(tdEditing||!m||!a)return;tdEditing=true;c
     after()};
   ta.addEventListener('input',fit);ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();fin(true)}else if(e.key==='Escape'){e.preventDefault();fin(false)}});
   ta.addEventListener('blur',()=>fin(true));ta.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()})}
+/* 重要度の札を押すと 高・中・低 を選ぶ小さなメニューを出す */
+const PRM=document.createElement('div');PRM.id='prm';PRM.hidden=true;PRM.setAttribute('role','menu');document.body.appendChild(PRM);
+function prMenu(btn,m,a){if(!PRM.hidden&&PRM._a===a){PRM.hidden=true;return}PRM._a=a;const cur=prOf(a);
+  PRM.innerHTML=['高','中','低'].map(p=>`<button type="button" role="menuitemradio" aria-checked="${p===cur}" data-p="${p}" class="${p===cur?'on':''}"><span class="pr p${PRI[p]}">${p}</span>${{高:'急ぐ・大事',中:'ふつう',低:'急がない'}[p]}${p===cur?'<i>✓</i>':''}</button>`).join('');
+  const r=btn.getBoundingClientRect();PRM.style.left=Math.max(8,Math.min(r.left,innerWidth-188))+'px';const below=innerHeight-r.bottom;
+  if(below<170){PRM.style.top='';PRM.style.bottom=(innerHeight-r.top+6)+'px'}else{PRM.style.bottom='';PRM.style.top=(r.bottom+6)+'px'}PRM.hidden=false;
+  PRM.onclick=e=>{const b=e.target.closest('button[data-p]');if(!b)return;PRM.hidden=true;if(a.pr!==b.dataset.p||!a.pr){a.pr=b.dataset.p;touch(m.id);renderHome()}}}
+document.addEventListener('pointerdown',e=>{if(!PRM.hidden&&!PRM.contains(e.target)&&!e.target.closest('[data-pr]'))PRM.hidden=true},true);
+addEventListener('scroll',()=>{PRM.hidden=true},true);document.addEventListener('keydown',e=>{if(e.key==='Escape')PRM.hidden=true});
 function renderTodo(){if(tdEditing)return;const t=todayISO();
   if(tdfc!=='*'&&tdfc!==''&&!caseList().some(c=>c.n===tdfc)&&!allTodos().some(x=>x.a.c===tdfc))tdfc='*';
   $('td-fc').innerHTML=`<option value="*">すべての案件</option><option value="">案件：未設定</option>`+caseSorted().map(c=>`<option value="${esc(c.n)}">${esc(c.n)}</option>`).join('');$('td-fc').value=tdfc;if($('td-fc').value!==tdfc){const o=document.createElement('option');o.value=tdfc;o.textContent=tdfc;$('td-fc').append(o);$('td-fc').value=tdfc}
@@ -697,7 +709,7 @@ $('td-list').addEventListener('casepick',e=>{const r=e.target.closest('.td');if(
 $('td-list').addEventListener('click',e=>{const r=e.target.closest('.td');if(!r)return;const m=M[r.dataset.r];if(!m)return;
   const a0=m.summary&&m.summary.actions[+r.dataset.i];
   if(e.target.closest('[data-edit]')&&a0){editTaskText(e.target.closest('[data-edit]'),m,a0,renderHome);return}
-  if(e.target.closest('[data-pr]')&&a0){a0.pr={高:'中',中:'低',低:'高'}[prOf(a0)];touch(m.id);renderTodo()}
+  if(e.target.closest('[data-pr]')&&a0){prMenu(e.target.closest('[data-pr]'),m,a0)}
   else if(e.target.closest('[data-addc]')&&a0){addCaseFromTask(a0.cs)}
   else if(e.target.closest('[data-open]'))openDoc(m.id);
   else if(e.target.closest('[data-del]')){const i=+r.dataset.i,a=m.summary.actions[i];m.summary.actions.splice(i,1);if(m.kind==='inbox'){(m.delk=m.delk||[]).push(a.t+'|'+(a.dd||''))}touch(m.id);renderHome();toastUndo('タスクを削除しました',()=>{if(m.delk)m.delk=m.delk.filter(k=>k!==a.t+'|'+(a.dd||''));m.summary.actions.splice(i,0,a);touch(m.id);renderHome()})}});

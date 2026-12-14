@@ -8,7 +8,7 @@
 - index.html … アプリ本体（HTML・CSS・JSを1ファイルに収めている）
 - sw.js … オフライン用のサービスワーカー。**index.html を変えたら CACHE の版数（gijiroku-ai-vN）を必ず1つ上げる**
 - manifest.webmanifest / icon.svg / icon-180.png（iPhone用・角丸なし）/ icon-192.png / icon-512.png / icon-maskable.png
-- 設定画面の一番下に版数「議事録AI vX.Y」を表示している。更新したら上げる（現在 v4.4）
+- 設定画面の一番下に版数「議事録AI vX.Y」を表示している。更新したら上げる（現在 v4.5）
 
 ## 仕組み
 - 保存：端末内の IndexedDB（DB名 gijiroku-ai、ストア recs＝記録、audio＝音声Blob）。サーバーなし
@@ -31,7 +31,7 @@
   - 携帯幅ではタスクタブを開くと上の「録音」「取り込み」カード（.quick）を隠す（body[data-htab=todo]、v3.8）。記録タブで再表示
   - タスクの内容の書き換え（v4.4）：タスク画面と要約タブで文字（.tdx[data-edit]）を押すと textarea でその場編集（Enterで保存・Escで取消・元に戻す付き）。編集中は renderTodo を止める（tdEditing）
   - 手入力タスク（_inbox）の内容や期限を変えたら ibRekey() で古い札（t|dd）を delk に入れる。mergeInbox が t|dd で合わせるため、入れないと他の端末で古い方が復活して二重になる（期限変更でも起きていた）
-  - 絞り込み：すべて／自分の／重要度 高、案件の選択。重要度の札をタップで 高→中→低
+  - 絞り込み：すべて／自分の／重要度 高、案件の選択。重要度の札を押すと 高・中・低 を選ぶメニュー（#prm、prMenu()、v4.5）
 - 案件マスター・用語集：id「_master」（kind:'master'）の記録に cases:[{n:案件名,a:[呼び方]}]、words:[言葉] を保存（同期は普通の記録と同じ、新しい方を採用）。recs() からは除外。
   編集は「案件・用語の登録」ダイアログ（タスクタブと設定から）。1行1案件、「案件名 = 呼び方、呼び方」
   - 要約のプロンプトに案件一覧と用語集を入れ、case／newCase／actions[].case／priority を返させる。matchCase()（NFKC・空白や記号・さん様を除いて比較、別名・部分一致が1件だけなら採用）で必ずマスターの名前にそろえる。合わなければ c='' と cs に候補。タスクの case が空のときだけ記録全体の case を使う。記録の案件は m.case
