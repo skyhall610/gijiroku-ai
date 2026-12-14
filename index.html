@@ -155,7 +155,7 @@ body[data-htab=todo] #v-home .quick{display:none}body[data-htab=todo] #h-todo .t
 </div>
 <div id="h-todo" hidden>
 <form id="td-form" class="tdadd"><input id="td-in" placeholder="タスクを追加" aria-label="タスクを追加" enterkeyhint="done"><input id="td-c" class="casein" placeholder="案件（入力して選ぶ）" aria-label="案件" autocomplete="off" spellcheck="false" name="gj-case"><select id="td-p" aria-label="重要度"><option value="高">重要度 高</option><option value="中" selected>重要度 中</option><option value="低">重要度 低</option></select><label class="tdl"><span>期限</span><input id="td-d" type="date" aria-label="期限"></label><label class="tdap"><input type="checkbox" id="td-ap"><span>アポ・連絡</span></label><button class="pri" type="submit">追加</button></form>
-<div class="tdsort"><input id="td-q" type="search" autocomplete="off" autocorrect="off" spellcheck="false" name="gj-td-q-nofill" placeholder="タスクを検索（内容・案件・相手など）" aria-label="タスクを検索"><select id="td-s" aria-label="並び替え"><option value="due">期限順</option><option value="pr">重要度順</option><option value="case">案件名順</option><option value="new">登録順</option></select><button type="button" id="td-o" aria-label="昇順・降順の切り替え"></button></div>
+<div class="tdsort"><input id="td-q" type="search" autocomplete="off" autocorrect="off" spellcheck="false" name="gj-td-q-nofill" placeholder="タスクを検索（内容・案件・相手・追加日 例：12/14）" aria-label="タスクを検索"><select id="td-s" aria-label="並び替え"><option value="due">期限順</option><option value="pr">重要度順</option><option value="case">案件名順</option><option value="new">追加日順</option></select><button type="button" id="td-o" aria-label="昇順・降順の切り替え"></button></div>
 <div class="tdtool"><select id="td-fc" aria-label="案件で絞り込み"></select><button type="button" id="td-ms">案件・用語の登録</button></div>
 <div class="chips" id="tdchips"><button type="button" data-t="all" class="on">すべて</button><button type="button" data-t="mine">自分の</button><button type="button" data-t="hi">重要度 高</button><button type="button" data-t="ap">📞 アポ・連絡</button></div>
 <div id="td-list"></div>
@@ -406,7 +406,7 @@ mark{background:var(--hl);color:inherit;border-radius:3px}
 <div class="row"><button type="button" id="s-exp">バックアップを書き出す</button><button type="button" id="s-imp">バックアップを読み込む</button><input type="file" id="s-impf" accept=".json,application/json" hidden></div>
 <div class="row"><button type="button" class="dang" id="s-wipe">すべてのデータを削除</button></div>
 </div>
-<p style="font-size:12px;color:var(--mut);text-align:center;margin-top:18px">議事録AI v4.6</p>
+<p style="font-size:12px;color:var(--mut);text-align:center;margin-top:18px">議事録AI v4.7</p>
 </div></section>
 
 <style>
@@ -684,7 +684,8 @@ function renderTodo(){if(tdEditing)return;const t=todayISO();
   const row=x=>{const{m,a,i}=x,ib=m.kind==='inbox',od=!a.x&&a.dd&&a.dd<t;
     return`<div class="td${a.x?' done':''}" data-r="${esc(m.id)}" data-i="${i}"><input type="checkbox" ${a.x?'checked':''} aria-label="完了"><div><span class="tdt">${prTag(a,true)}<button type="button" class="aptag${a.ap?' on':''}" data-ap="1" title="アポ・連絡の印（押すと付け外し）" aria-pressed="${!!a.ap}">📞${a.ap?'アポ':''}</button><span class="tdx" data-edit="1" title="押すと書き換えられます">${esc(a.t)}</span></span><small><input class="tdc casein${a.c?'':' no'}" value="${esc(a.c||'')}" placeholder="案件：未設定" aria-label="案件" autocomplete="off" spellcheck="false" name="gj-case-r">${!a.c&&a.cs?`<button type="button" class="cs" data-addc="1">＋「${esc(a.cs)}」を案件に登録</button>`:''}${a.w&&!mine(a)?`<span>担当：${esc(a.w)}</span>`:''}${a.d&&!a.dd?`<span>${esc(a.d)}</span>`:''}${adOf(a,m)?`<span>${adTxt(a,m)}</span>`:''}${ib?'':`<button type="button" data-open="1">${m.kind==='call'?'通話':'会議'}：${esc(m.title)}</button>`}${NOTION_ON&&a.nurl&&/^https:\/\//.test(a.nurl)?`<a href="${esc(a.nurl)}" target="_blank" rel="noopener" style="font-size:12px;color:var(--teal);font-weight:700">Notion ✓</a>`:(NOTION_ON&&a.nerr&&SET.non?'<span style="color:var(--rec)">Notion未送信</span>':'')}</small></div><div class="rt"><input type="date" class="tdd${od?' od':''}" value="${esc(a.dd||'')}" aria-label="期限">${ib?'<button type="button" class="ib" data-del="1" aria-label="削除">×</button>':''}</div></div>`};
   const key=TS.k||'due',desc=TS.o?TS.o==='desc':key==='pr'||key==='new';
-  const q=normQ(tdq);if(q)L=L.filter(x=>normQ([x.a.t,x.a.c,x.a.cs,x.a.w,x.a.d,x.a.dd,prOf(x.a),x.m.title,x.m.contact].join(' ')).includes(q));
+  const dforms=t=>{if(!t)return'';const d=new Date(t),y=d.getFullYear(),mo=d.getMonth()+1,da=d.getDate(),p2=v=>String(v).padStart(2,'0');return[`${mo}/${da}`,`${p2(mo)}/${p2(da)}`,`${mo}月${da}日`,`${y}-${p2(mo)}-${p2(da)}`,`${y}/${mo}/${da}`,`追加${mo}/${da}`].join(' ')};
+  const q=normQ(tdq);if(q)L=L.filter(x=>normQ([x.a.t,x.a.c,x.a.cs,x.a.w,x.a.d,x.a.dd,prOf(x.a),x.m.title,x.m.contact,x.a.ap?'アポ 連絡':'',dforms(adOf(x.a,x.m))].join(' ')).includes(q));
   const byDue=(a,b)=>(a.a.dd||'9999').localeCompare(b.a.dd||'9999'),byPr=(a,b)=>PRI[prOf(a.a)]-PRI[prOf(b.a)],byNew=(a,b)=>adOf(a.a,a.m)-adOf(b.a,b.m)||b.i-a.i,byCase=(a,b)=>(a.a.c||'').localeCompare(b.a.c||'','ja');
   const dir=f=>desc?(a,b)=>-f(a,b):f;
   let groups;const open=L.filter(x=>!x.a.x),done=L.filter(x=>x.a.x);
@@ -693,7 +694,10 @@ function renderTodo(){if(tdEditing)return;const t=todayISO();
   else if(key==='pr'){groups=['高','中','低'].map(p=>['p'+PRI[p],'重要度 '+p,open.filter(x=>prOf(x.a)===p)]);if(!desc)groups.reverse();groups.forEach(g=>g[2].sort((a,b)=>byDue(a,b)||byNew(b,a)))}
   else if(key==='case'){const names=[...new Set(open.map(x=>x.a.c||''))].sort((a,b)=>a===''?1:b===''?-1:a.localeCompare(b,'ja'));if(desc){names.reverse();const k0=names.indexOf('');if(k0>=0){names.splice(k0,1);names.push('')}}
     groups=names.map(n=>['cg',n?'案件：'+n:'案件：未設定',open.filter(x=>(x.a.c||'')===n)]);groups.forEach(g=>g[2].sort((a,b)=>byDue(a,b)||-byPr(a,b)))}
-  else{groups=[['nw',desc?'新しい順':'古い順',open.slice().sort(dir(byNew))]]}
+  else{const ds=new Map(),dk=x=>{const t=adOf(x.a,x.m);if(!t)return'';const d=new Date(t);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
+    for(const x of open.slice().sort(dir(byNew))){const k=dk(x);if(!ds.has(k))ds.set(k,[]);ds.get(k).push(x)}
+    let ks=[...ds.keys()];const nk=ks.indexOf('');if(nk>=0){ks.splice(nk,1);ks.push('')}
+    groups=ks.map(k=>['nw',k===''?'追加日なし':(d=>`${d.getMonth()+1}/${d.getDate()}（${'日月火水木金土'[d.getDay()]}）に追加`)(new Date(Math.floor(k/10000),Math.floor(k/100)%100-1,k%100)),ds.get(k)])}
   done.sort((a,b)=>(b.m.upd||0)-(a.m.upd||0));groups.push(['dn','完了',done.slice(0,30)]);
   let h='';for(const[k,label,g]of groups){if(!g.length)continue;h+=`<div class="tdg ${k}"><span>${esc(label)}</span><span>${k==='dn'?done.length:g.length}</span></div>`+g.map(row).join('')}
   const LB={due:['近い順','遠い順'],pr:['低い順','高い順'],case:['あ→ん','ん→あ'],new:['古い順','新しい順']}[key];$('td-s').value=key;$('td-o').textContent=(desc?'降順：':'昇順：')+LB[desc?1:0];
