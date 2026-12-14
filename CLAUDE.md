@@ -8,7 +8,7 @@
 - index.html … アプリ本体（HTML・CSS・JSを1ファイルに収めている）
 - sw.js … オフライン用のサービスワーカー。**index.html を変えたら CACHE の版数（gijiroku-ai-vN）を必ず1つ上げる**
 - manifest.webmanifest / icon.svg / icon-180.png（iPhone用・角丸なし）/ icon-192.png / icon-512.png / icon-maskable.png
-- 設定画面の一番下に版数「議事録AI vX.Y」を表示している。更新したら上げる（現在 v4.5）
+- 設定画面の一番下に版数「議事録AI vX.Y」を表示している。更新したら上げる（現在 v4.6）
 
 ## 仕組み
 - 保存：端末内の IndexedDB（DB名 gijiroku-ai、ストア recs＝記録、audio＝音声Blob）。サーバーなし
@@ -31,6 +31,8 @@
   - 携帯幅ではタスクタブを開くと上の「録音」「取り込み」カード（.quick）を隠す（body[data-htab=todo]、v3.8）。記録タブで再表示
   - タスクの内容の書き換え（v4.4）：タスク画面と要約タブで文字（.tdx[data-edit]）を押すと textarea でその場編集（Enterで保存・Escで取消・元に戻す付き）。編集中は renderTodo を止める（tdEditing）
   - 手入力タスク（_inbox）の内容や期限を変えたら ibRekey() で古い札（t|dd）を delk に入れる。mergeInbox が t|dd で合わせるため、入れないと他の端末で古い方が復活して二重になる（期限変更でも起きていた）
+  - アポ・連絡（v4.6）：タスクの ap:true。行の「📞」札で付け外し、追加欄のチェック #td-ap、絞り込みチップ「📞 アポ・連絡」（tdf='ap'）。AI要約は actions[].type が「アポ」なら ap を付ける
+  - アポの通知（v4.6）：Web Push。鍵は gijiroku-data の push/vapid.json（公開鍵は index.html の VAPID_PUB）。端末の登録は設定「アポ・連絡の通知」→ push/subs/<端末ID>.json（{sub,me,dev}）。送り役は gijiroku-data の .github/workflows/remind.yml（cron 55 23,3,6 UTC＝日本 8:55/12:55/15:55）＋ push/remind.mjs：ap・未完了・期限が今日以前のタスクを1通にまとめて送る（担当が自分/空/登録時の名前のもの）。404/410 の登録は自動削除。「テスト通知を送る」は push/ping.json を書き換え→ push で Actions が MODE=test 実行。通知を押すと ?tab=todo&f=ap で開く（sw.js の push / notificationclick）。iPhoneはホーム画面のアイコンから開いたときだけ登録できる。Actions API は作業環境のプロキシで使えないため、動作確認は持ち主のテスト通知で行う
   - 絞り込み：すべて／自分の／重要度 高、案件の選択。重要度の札を押すと 高・中・低 を選ぶメニュー（#prm、prMenu()、v4.5）
 - 案件マスター・用語集：id「_master」（kind:'master'）の記録に cases:[{n:案件名,a:[呼び方]}]、words:[言葉] を保存（同期は普通の記録と同じ、新しい方を採用）。recs() からは除外。
   編集は「案件・用語の登録」ダイアログ（タスクタブと設定から）。1行1案件、「案件名 = 呼び方、呼び方」
