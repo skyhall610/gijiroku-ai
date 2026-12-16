@@ -134,6 +134,7 @@ body[data-view=home] #v-home .wrap{padding-bottom:calc(96px + env(safe-area-inse
 .htabs .recfab .rf svg{display:block;width:30px;height:30px}
 .htabs .recfab:active .rf{transform:scale(.94)}
 .sp-o{display:inline}.pc-o{display:none}
+body.kb .htabs{display:none}body.kb[data-view=home] #v-home .wrap{padding-bottom:24px}
 body[data-htab=todo] #v-home .quick{display:none}body[data-htab=todo] #h-todo .tdadd{margin-top:0}
 .tdsort{grid-template-columns:minmax(0,1fr) auto}.tdsort #td-q{grid-column:1/-1}
 .tdadd{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}body[data-view=home] #toast{bottom:calc(104px + env(safe-area-inset-bottom))}.tdadd #td-in{grid-column:1/-1}.tdadd .tdap{grid-column:1/-1}.tdtool select{max-width:none}
@@ -406,7 +407,7 @@ mark{background:var(--hl);color:inherit;border-radius:3px}
 <div class="row"><button type="button" id="s-exp">バックアップを書き出す</button><button type="button" id="s-imp">バックアップを読み込む</button><input type="file" id="s-impf" accept=".json,application/json" hidden></div>
 <div class="row"><button type="button" class="dang" id="s-wipe">すべてのデータを削除</button></div>
 </div>
-<p style="font-size:12px;color:var(--mut);text-align:center;margin-top:18px">議事録AI v4.8</p>
+<p style="font-size:12px;color:var(--mut);text-align:center;margin-top:18px">議事録AI v4.9</p>
 </div></section>
 
 <style>
@@ -559,7 +560,7 @@ async function boot(){
   try{const all=await tx('recs','readonly',st=>st.getAll());for(const o of all||[])M[o.id]=o;mode='db';setSt('この端末に保存')}
   catch(e){mode='db';setSt('保存領域を開けませんでした');toast('この端末に保存できません。プライベートブラウズを解除してください')}
   if(!recs().length){const x=sample(),c=sampleCall();M[x.id]=x;M[c.id]=c}
-  loaded=true;renderHome();setTimeout(()=>syncNotion(),2500);if(syncOn())setTimeout(()=>syncNow(),300);
+  loaded=true;renderHome();setTimeout(()=>syncNotion(),2500);if(syncOn())setTimeout(()=>syncNow(),300);setTimeout(()=>catchUpSums(),9000);
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 }
 
@@ -829,7 +830,7 @@ $('r-star').onclick=()=>{const m=M[R.id],l=m.segs[m.segs.length-1];if(!l)return 
 $('r-form').onsubmit=e=>{e.preventDefault();const v=$('r-in').value;if(!v.trim())return;R.forceNew=true;addText(v,elapsed());$('r-in').value=''};
 $('r-title').oninput=()=>{const m=M[R.id];m.title=$('r-title').value;m.autoTitle=false;touch(m.id)};
 async function leaveRec(){const id=R.id;await pauseRec();liveText='';flushAll();const m=M[id];
-  if(m&&!m.segs.length&&!m.memo&&!m.summary&&!(m.audio&&m.audio.length)){delete M[id];if(mode==='db')col.doc(id).delete().catch(()=>{});else if(mode==='local')saveLocal();R.id=null;go('home');return null}
+  if(m&&!m.segs.length&&!m.memo&&!m.summary&&(!(m.audio&&m.audio.length)||(m.dur||0)<5)){delete M[id];if(mode==='db')col.doc(id).delete().catch(()=>{});else if(mode==='local')saveLocal();R.id=null;go('home');return null}
   R.id=null;return id}
 $('r-back').onclick=async()=>{const id=await leaveRec();if(id)openDoc(id)};
 $('r-done').onclick=async()=>{const gap=R.srGap||R.sysUsed;R.srGap=false;R.sysUsed=false;const id=await leaveRec();if(!id)return;openDoc(id);const m=M[id];const chars=m.segs.map(x=>x.x).join('').length;
@@ -965,6 +966,7 @@ async function transcribeAudio(id,o={}){const m=M[id];if(!m||!(m.audio&&m.audio.
 /* ---------- 文字起こしの誤字をAIで直す ---------- */
 let fixBusy=null;
 async function fixTypos(id,o={}){const m=M[id];if(!m||!m.segs.length)return 0;if(SET.fix===false&&!o.force)return 0;
+  if(o.silent&&m.segs.reduce((n,x)=>n+x.x.length,0)>6000)return 0; /* 長い記録は自動では直さない（無料枠の回数を節約。要約は用語集で正しい表記にする） */
   const L=textLLM();if(!L){if(o.force)toast('誤字の修正には、設定でGeminiのキーかClaude APIを入れてください');return 0}
   if(fixBusy){if(o.force)toast('誤字を確認中です。少しお待ちください');return 0}
   fixBusy=id;const segs=m.segs.slice(),G=glossary();const fixes=[];
@@ -1055,8 +1057,10 @@ $('d-title').oninput=()=>{const m=M[cur];m.title=$('d-title').value;m.autoTitle=
 $('d-memo').oninput=()=>{M[cur].memo=$('d-memo').value;touch(cur,1000)};
 $('d-back').onclick=()=>{flushAll();go('home')};
 $('d-cont').onclick=()=>openRec(cur,false);
-$('d-del').onclick=()=>{const m=M[cur];dialog(`<h3>削除しますか？</h3><p>「${esc(m.title)}」の文字起こし・要約・メモをすべて削除します。元に戻せません。</p><div class="row"><button type="button" data-close>キャンセル</button><button type="button" class="dang" id="dx">削除する</button></div>`);
-  $('dx').onclick=async()=>{const id=cur;closeDlg();clearTimeout(tm[id]);delete tm[id];delete M[id];cur=null;go('home');if(mode==='local')saveLocal();else if(mode==='db'&&!m.sample){try{await col.doc(id).delete();setSt('削除しました')}catch(e){setSt('削除できませんでした')}}}};
+$('d-del').onclick=()=>{const m=M[cur];const op=(m.summary&&m.summary.actions||[]).filter(a=>!a.x);dialog(`<h3>削除しますか？</h3><p>「${esc(m.title)}」の文字起こし・要約・メモをすべて削除します。元に戻せません。</p>${op.length?`<label class="sw" style="margin:8px 0 4px"><span>まだ完了していないタスク（${op.length}件）は、タスク一覧に残す</span><input type="checkbox" id="dx-keep" checked></label>`:''}<div class="row"><button type="button" data-close>キャンセル</button><button type="button" class="dang" id="dx">削除する</button></div>`);
+  $('dx').onclick=async()=>{const id=cur;const keep=op.length&&$('dx-keep')&&$('dx-keep').checked;closeDlg();
+    if(keep&&!m.sample){const ib=inbox();const at=Date.now();ib.summary.actions.unshift(...op.map(a=>{const b={...a,w:a.w||'自分',ad:a.ad||m.created||at,src:m.title};return b}));if(ib.delk)ib.delk=ib.delk.filter(k=>!op.some(a=>a.t+'|'+(a.dd||'')===k));touch(ib.id,0);toast(`タスク ${op.length}件を残しました`)}
+    clearTimeout(tm[id]);delete tm[id];delete M[id];cur=null;go('home');if(mode==='local')saveLocal();else if(mode==='db'&&!m.sample){try{await col.doc(id).delete();setSt('削除しました')}catch(e){setSt('削除できませんでした')}}}};
 
 /* ---------- AI要約 ---------- */
 let sumCtl=null,sumBusy=null;
@@ -1074,6 +1078,13 @@ function renderSum(){const m=M[cur],p=$('p-sum');
   $('sum-copy').onclick=$('sum-copy2').onclick=()=>copyText(sumText(m),'要約をコピーしました。LINEやメールに貼り付けられます');$('sum-copymd').onclick=()=>copyText(minutesMD(m),'議事録をコピーしました');
   const r=$('sum-re');if(r)r.onclick=summarize;
 }
+/* まとめられなかった記録（AIが手動の端末で録った・上限で失敗した）を、自動でまとめられる端末があとでまとめる */
+let catchBusy=false;
+async function catchUpSums(){if(catchBusy||!AI||AI.manual||SET.autosum===false||R.running||sumBusy)return;const now=Date.now();
+  const L=recs().filter(m=>!m.sample&&!m.summary&&m.segs&&m.segs.map(x=>x.x).join('').length>=15&&(m.created||0)>now-14*864e5&&now-(m.upd||m.created||0)>90e3).sort((a,b)=>(a.created||0)-(b.created||0));
+  if(!L.length)return;catchBusy=true;let n=0;
+  for(const m of L){if(sumBusy||R.running||!M[m.id]||M[m.id].summary)continue;n++;toast(`まだまとめていない記録をまとめています（${n}/${L.length}）`);const r=await summarize(m.id);if(r!=='ok')break;if(document.body.dataset.view==='home')renderHome()}
+  catchBusy=false;if(document.body.dataset.view==='home')renderHome()}
 function autoSum(id){const m=M[id];if(!m||m.summary||!m.segs.length||SET.autosum===false)return;
   if(m.segs.map(x=>x.x).join('').length<15)return;
   if(!AI||AI.manual){toast('設定で「AIの使い方」をGeminiにすると、自動で要約とタスクを作ります');return}
@@ -1098,9 +1109,8 @@ ${transcript(m,60000)}`;
     if(call&&!M[id].contact&&r.contact)M[id].contact=String(r.contact).trim().slice(0,60);
     {const mc=matchCase(r.case);if(mc)M[id].case=mc;else delete M[id].case}
     if(M[id].autoTitle&&r.title){M[id].title=String(r.title).slice(0,60);M[id].autoTitle=false}
-    touch(id,0);const nt=M[id].summary.actions.length;toast(nt?`まとめました。タスク ${nt}件を追加しました`:'まとめました');if(nt)setTimeout(()=>syncNotion(),1200);
-  }catch(e){const c=e&&e.code;if(c==='bad_key'){toast(e.message)}else if(c==='rate_limited'||c==='api'||c==='network'||c==='upstream_error')toast(e.message);else if(c==='empty_result')toast('要約を作れませんでした。文字起こしが短すぎる可能性があります');else if(c!=='cancelled')toast('要約できませんでした。もう一度お試しください')}
-  sumBusy=null;if(cur===id&&document.body.dataset.view==='doc')renderDoc();
+    touch(id,0);const nt=M[id].summary.actions.length;toast(nt?`まとめました。タスク ${nt}件を追加しました`:'まとめました');if(nt)setTimeout(()=>syncNotion(),1200);sumBusy=null;if(cur===id&&document.body.dataset.view==='doc')renderDoc();return'ok';
+  }catch(e){const c=e&&e.code;if(c==='bad_key'){toast(e.message)}else if(c==='rate_limited'||c==='api'||c==='network'||c==='upstream_error')toast(e.message);else if(c==='empty_result')toast('要約を作れませんでした。文字起こしが短すぎる可能性があります');else if(c!=='cancelled')toast('要約できませんでした。もう一度お試しください');sumBusy=null;if(cur===id&&document.body.dataset.view==='doc')renderDoc();return c||'err'}
 }
 
 /* ---------- AIに質問 ---------- */
@@ -1321,7 +1331,7 @@ async function syncNow(o={}){if(!syncOn()&&!o.force)return null;if(!navigator.on
   }catch(e){err=(e&&e.message)||(navigator.onLine?'同期できませんでした':'オフラインです')}
   finally{saveGST();syncBusy=false}
   if(err){setSt('同期できませんでした');if(o.force)toast(err)}else setSt('同期済み '+pad(new Date().getHours())+':'+pad(new Date().getMinutes()));
-  if(pulled){const v=document.body.dataset.view;if(v==='home')renderHome();else if(v==='doc'&&cur&&M[cur]&&!$('v-doc').contains(document.activeElement))renderDoc()}
+  if(pulled){setTimeout(()=>catchUpSums(),3000);const v=document.body.dataset.view;if(v==='home')renderHome();else if(v==='doc'&&cur&&M[cur]&&!$('v-doc').contains(document.activeElement))renderDoc()}
   if(o.force&&!err)toast(pulled||pushed?`同期しました（受信${pulled}件・送信${pushed}件）`:'同期しました（変更はありません）');
   const gl=$('g-last');if(gl&&GST.last)gl.textContent='最終同期：'+fmtDay(GST.last);
   if(syncAgain){syncAgain=false;syncSoon(1000)}return{pulled,pushed,err}}
@@ -1393,6 +1403,16 @@ $('b-ref').onclick=refreshApp;
 const mineRe=()=>new RegExp('^(自分|私|わたし|僕|俺|me'+(SET.me?'|'+SET.me.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(さん)?':'')+')$','i');
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 
+/* 携帯の下のボタン：文字を打つ間は隠し、iPhoneで画面とずれたら見えている下端に合わせる */
+(()=>{const bar=$('htabs'),vv=window.visualViewport,ph=()=>matchMedia('(max-width:640px)').matches;
+  const isEdit=el=>!!el&&(el.tagName==='TEXTAREA'||el.isContentEditable||(el.tagName==='INPUT'&&!['checkbox','radio','button','submit','date','range','file'].includes(el.type)));
+  let raf=0;const fix=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(!vv||!ph()||document.body.classList.contains('kb')){bar.style.transform='';return}
+    const gap=Math.round(innerHeight-vv.height-vv.offsetTop);bar.style.transform=Math.abs(gap)>2?`translateY(${-gap}px)`:''})};
+  document.addEventListener('focusin',e=>{if(ph()&&isEdit(e.target)){document.body.classList.add('kb');fix()}});
+  document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&e.target.matches&&e.target.matches('input[type=search]'))e.target.blur()});
+  document.addEventListener('focusout',()=>setTimeout(()=>{if(!isEdit(document.activeElement)){document.body.classList.remove('kb');window.scrollTo(window.scrollX,window.scrollY);fix();setTimeout(fix,350)}},60));
+  if(vv){vv.addEventListener('resize',fix);vv.addEventListener('scroll',fix)}addEventListener('scroll',fix,{passive:true});addEventListener('resize',fix);
+  addEventListener('orientationchange',()=>setTimeout(fix,400));document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(fix,150)});addEventListener('pageshow',()=>setTimeout(fix,150))})();
 AI=makeAI();
 {const q=new URLSearchParams(location.search);if(q.get('tab')==='todo'){htab='todo';if(q.get('f')==='ap')tdf='ap';history.replaceState(null,'',location.pathname)}}
 navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.open==='ap'){htab='todo';tdf='ap';if(document.body.dataset.view!=='home')go('home');renderHome()}});

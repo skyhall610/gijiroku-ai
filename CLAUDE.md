@@ -8,7 +8,7 @@
 - index.html … アプリ本体（HTML・CSS・JSを1ファイルに収めている）
 - sw.js … オフライン用のサービスワーカー。**index.html を変えたら CACHE の版数（gijiroku-ai-vN）を必ず1つ上げる**
 - manifest.webmanifest / icon.svg / icon-180.png（iPhone用・角丸なし）/ icon-192.png / icon-512.png / icon-maskable.png
-- 設定画面の一番下に版数「議事録AI vX.Y」を表示している。更新したら上げる（現在 v4.8）
+- 設定画面の一番下に版数「議事録AI vX.Y」を表示している。更新したら上げる（現在 v4.9）
 
 ## 仕組み
 - 保存：端末内の IndexedDB（DB名 gijiroku-ai、ストア recs＝記録、audio＝音声Blob）。サーバーなし
@@ -43,6 +43,11 @@
 - 誤字の修正（v3.2）：fixTypos(id)。録音の終了後（postRec→そのあと autoSum）、音声からの文字起こしのあと、通話メモをAIでまとめる前に実行。文字起こしを行番号付きで送り、用語集と文脈から聞き間違いだけを直させる（{"fix":[{i,x}]}、長さが大きく変わるものは採用しない）。「元に戻す」付き。文字起こしタブの「誤字を直す」でも実行。設定 SET.fix（既定オン）。textLLM()（Geminiキー or Claude API）が必要。
   ブラウザの音声認識（SpeechRecognition）や Gemini Transcribe には言葉のヒントを渡せないため、あとから直す方式
 - 要約のコピー（v4.3）：要約タブの上に「要約をコピー」#sum-copy2、下に #sum-copy（どちらも sumText()＝記号なしの【題名】■見出し・中黒の文章、LINE・メール向け）と「記号付きでコピー」#sum-copymd（minutesMD＝Markdown、Notion向け）
+- 携帯の下のボタン（v4.9）：iPhoneで下にスクロールするとボタンが画面の途中に浮く不具合（キーボードの後などで見えている画面とずれる）。文字を打つ間は body.kb で隠し、visualViewport とのずれ（innerHeight−vv.height−vv.offsetTop）を translateY で打ち消す。検索欄はEnterで閉じる
+- まとめ残しの自動まとめ（v4.9）：catchUpSums()。起動9秒後と同期で受け取ったあと、要約の無い記録（15文字以上・14日以内・最終更新から90秒以上）を古い順に summarize。上限（429）などで失敗したら止める。AIが自動の端末だけ（携帯がClaudeアプリ設定でもPCがまとめる）。summarize は 'ok' かエラーコードを返す
+- 長い記録（6000文字超）は自動の誤字修正をしない（無料枠の節約。手動の「誤字を直す」は可）
+- 5秒未満で文字の無い録音は、終了・戻るで記録ごと消す
+- 記録の削除で、未完了タスクを手入力タスク（_inbox）に残すか選べる（既定は残す、src に元の記録名）
 - 録音中は画面を消さない（v3.4）：keepAwake()。startRec で navigator.wakeLock.request('screen')、stopTimer で解除、画面に戻ったら取り直す（R.wl）
 - 更新：携帯は下に引っぱる、PCも含め画面右上の更新ボタン（歯車の左）でも可（録音中は無効）
 - PCのホームは「録音（対面）」#b-rec と「オンライン会議」#b-online の2つ（v3.9、startMeet(online)）。#b-online は canSysRec()（getDisplayMedia あり・指が主の画面でない）のときだけ表示、携帯では非表示。オンラインは m.online=true・題名「オンライン会議 …」で、押した瞬間に画面共有の確認が出て録音開始
